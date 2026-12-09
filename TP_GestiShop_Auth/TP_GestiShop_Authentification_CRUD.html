@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TP JavaScript — GestiShop : authentification, rôles et CRUD</title>
+<style>
+:root{
+  --p:#0F766E; --p-600:#0D9488; --p-50:#F0FDFA; --p-100:#CCFBF1; --p-900:#134E4A;
+  --acc:#F59E0B; --acc-50:#FFFBEB;
+  --danger:#DC2626; --danger-50:#FEF2F2; --ok:#16A34A; --ok-50:#F0FDF4; --info:#2563EB; --info-50:#EFF6FF;
+  --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --line:#E2E8F0; --bg:#F8FAFC;
+  --sans:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+}
+@page{ size:A4; margin:16mm 15mm 17mm 15mm;
+  @bottom-left{ content:"TP JavaScript · GestiShop — Authentification, rôles & CRUD"; font:8pt var(--sans); color:#94A3B8; }
+  @bottom-right{ content:"Page " counter(page) " / " counter(pages); font:8pt var(--sans); color:#94A3B8; }
+}
+@page :first{ margin:0; @bottom-left{content:none} @bottom-right{content:none} }
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0;font-family:var(--sans);color:var(--ink-2);font-size:9.3pt;line-height:1.45}
+h1,h2,h3,h4{color:var(--ink);line-height:1.25;margin:0}
+h2{font-size:17pt;margin:0 0 4mm;display:flex;align-items:center;gap:3mm;letter-spacing:-.2px}
+h2 .num{display:inline-grid;place-items:center;width:9mm;height:9mm;border-radius:2.5mm;background:var(--p);color:#fff;font-size:12pt}
+h3{font-size:11.5pt;margin:5mm 0 2mm;color:var(--p-900)}
+h4{font-size:10pt;margin:3mm 0 1.5mm}
+p{margin:0 0 2.2mm}
+ul,ol{margin:0 0 2.5mm;padding-left:5mm}
+li{margin:.6mm 0}
+code{font-family:var(--mono);font-size:8.4pt;background:#F1F5F9;border:1px solid var(--line);border-radius:3px;padding:0 1.2mm;color:#0F172A}
+.chapter{break-before:page}
+.avoid{break-inside:avoid}
+.lead{font-size:10.4pt;color:var(--ink-2)}
+.muted{color:var(--muted)}
+.small{font-size:8.5pt}
+table{border-collapse:collapse;width:100%;margin:1mm 0 3mm;font-size:8.8pt}
+th{background:var(--p-50);color:var(--p-900);text-align:left;font-weight:650;border-bottom:1.5px solid var(--p-100)}
+th,td{padding:1.3mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+tr{break-inside:avoid}
+td.c,th.c{text-align:center}
+.yes{color:var(--ok);font-weight:700}
+.no{color:#CBD5E1;font-weight:700}
+.tag{display:inline-block;font-size:7.6pt;font-weight:650;padding:.3mm 1.8mm;border-radius:10px;background:var(--p-50);color:var(--p);border:1px solid var(--p-100);white-space:nowrap}
+.tag.acc{background:var(--acc-50);color:#B45309;border-color:#FDE68A}
+.tag.red{background:var(--danger-50);color:var(--danger);border-color:#FECACA}
+.tag.blue{background:var(--info-50);color:var(--info);border-color:#BFDBFE}
+.tag.gray{background:#F1F5F9;color:var(--ink-2);border-color:var(--line)}
+
+/* encadrés */
+.box{border-radius:2.5mm;padding:3mm 4mm;margin:2mm 0 3.5mm;border:1px solid var(--line);background:var(--bg);break-inside:avoid}
+.box h4{margin:0 0 1mm;display:flex;align-items:center;gap:1.5mm}
+.box.info{background:var(--info-50);border-color:#BFDBFE}.box.info h4{color:#1D4ED8}
+.box.warn{background:var(--acc-50);border-color:#FDE68A}.box.warn h4{color:#B45309}
+.box.danger{background:var(--danger-50);border-color:#FECACA}.box.danger h4{color:#B91C1C}
+.box.ok{background:var(--ok-50);border-color:#BBF7D0}.box.ok h4{color:#15803D}
+.box.todo{background:#fff;border:1.5px dashed var(--p-600)}.box.todo h4{color:var(--p)}
+.box ul{margin-bottom:0}
+.ic{width:1.05em;height:1.05em;vertical-align:-.15em;flex:none}
+
+/* code */
+.code{margin:2mm 0 3.5mm;border-radius:2.5mm;overflow:hidden;border:1px solid #1E293B}
+.code .lbl{break-after:avoid;background:#1E293B;color:#94A3B8;font:600 7.6pt var(--mono);padding:1.3mm 3mm;display:flex;justify-content:space-between}
+.code .lbl b{color:#5EEAD4;font-weight:600}
+.code pre{orphans:5;widows:5;margin:0;background:#0F172A;color:#E2E8F0;font:7.6pt/1.42 var(--mono);padding:2.6mm 3mm;white-space:pre-wrap;word-break:break-word}
+.code.short{break-inside:avoid}
+.t-com{color:#7D8BA1;font-style:italic}.t-str{color:#A7F3D0}.t-kw{color:#F9A8D4}.t-num{color:#FCD34D}.t-fn{color:#93C5FD}
+.code pre .todo{color:#FBBF24;font-weight:700}
+
+/* couverture */
+.cover{height:297mm;width:210mm;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.cover-top{background:linear-gradient(135deg,#134E4A 0%,#0F766E 55%,#14B8A6 100%);color:#fff;padding:20mm 18mm 16mm;position:relative}
+.cover-top:after{content:"";position:absolute;right:-30mm;top:-25mm;width:110mm;height:110mm;border-radius:50%;border:16mm solid rgba(255,255,255,.07)}
+.cover .kicker{font:700 8.5pt var(--sans);letter-spacing:2px;text-transform:uppercase;color:#99F6E4}
+.cover h1{color:#fff;font-size:29pt;letter-spacing:-.6px;margin:5mm 0 3mm;line-height:1.1}
+.cover .sub{font-size:12.5pt;color:#CCFBF1;max-width:150mm}
+.cover .chips{display:flex;flex-wrap:wrap;gap:2mm;margin-top:8mm}
+.cover .chips span{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 8.5pt var(--sans);padding:1.3mm 3mm;border-radius:20px}
+.cover-body{padding:11mm 18mm 0;flex:1}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:8mm}
+.meta div{border:1px solid var(--line);border-radius:2.5mm;padding:2.6mm 3.2mm;background:var(--bg)}
+.meta b{display:block;font-size:7.4pt;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:650}
+.meta span{font-size:9.6pt;color:var(--ink);font-weight:600}
+.toc{columns:2;column-gap:10mm}
+.toc div{display:flex;gap:2.5mm;padding:1.8mm 0;border-bottom:1px dashed var(--line);break-inside:avoid;font-size:9.6pt}
+.toc div b{color:var(--p);width:6mm}
+.cover-foot{padding:6mm 18mm 10mm;font-size:8.2pt;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--line);margin:0 18mm}
+
+/* grilles */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.card{border:1px solid var(--line);border-radius:2.5mm;padding:3mm 3.5mm;background:#fff;break-inside:avoid}
+.card h4{margin:0 0 1.2mm;display:flex;align-items:center;gap:1.5mm}
+.card .ico{width:8mm;height:8mm;border-radius:2mm;display:grid;place-items:center;background:var(--p-50);color:var(--p);margin-bottom:2mm}
+.card .ico svg{width:4.5mm;height:4.5mm}
+
+/* ===== MAQUETTES ===== */
+.fig{break-inside:avoid;margin:2mm 0 5mm}
+.fig-cap{display:flex;align-items:baseline;gap:2mm;margin-bottom:1.8mm}
+.fig-cap b{font-size:10pt;color:var(--ink)}
+.fig-cap .tag{margin-left:auto}
+.mk{position:relative;border:1px solid #CBD5E1;border-radius:2.2mm;overflow:hidden;background:#fff;font-size:7.6pt;line-height:1.4;color:var(--ink-2)}
+.mk-bar{background:#F1F5F9;border-bottom:1px solid var(--line);height:6mm;display:flex;align-items:center;gap:1.2mm;padding:0 2.5mm}
+.mk-bar i{width:2mm;height:2mm;border-radius:50%;background:#F87171}.mk-bar i:nth-child(2){background:#FBBF24}.mk-bar i:nth-child(3){background:#34D399}
+.mk-url{margin-left:3mm;flex:1;background:#fff;border:1px solid var(--line);border-radius:3mm;padding:.4mm 3mm;font:6.8pt var(--mono);color:var(--muted)}
+.mk-screen{background:var(--bg);position:relative}
+.mk-nav{display:flex;align-items:center;gap:6mm;background:#fff;border-bottom:1px solid var(--line);padding:2.4mm 4mm}
+.mk-logo{font-size:10pt;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:1.5mm}
+.mk-logo:before{content:"";width:4.2mm;height:4.2mm;border-radius:1.2mm;background:linear-gradient(135deg,var(--p),#14B8A6)}
+.mk-logo b{color:var(--p)}
+.mk-links{display:flex;gap:1mm}
+.mk-links span{padding:1.2mm 2.6mm;border-radius:1.6mm;color:var(--muted);font-weight:550}
+.mk-links span.on{background:var(--p-50);color:var(--p)}
+.mk-right{margin-left:auto;display:flex;align-items:center;gap:2mm}
+.mk-av{width:5.6mm;height:5.6mm;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700;font-size:6.6pt}
+.mk-who{line-height:1.15}.mk-who b{display:block;color:var(--ink);font-size:7.4pt}.mk-who small{color:var(--muted);font-size:6.5pt}
+.mk-btn{display:inline-flex;align-items:center;gap:1mm;padding:1.2mm 2.8mm;border-radius:1.6mm;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.mk-btn.primary{background:var(--p);color:#fff}
+.mk-btn.ghost{background:#fff;border-color:var(--line);color:var(--ink-2)}
+.mk-btn.danger{background:var(--danger);color:#fff}
+.mk-btn.disabled{background:#E2E8F0;color:#94A3B8}
+.mk-btn.lg{padding:1.9mm 3mm;justify-content:center;width:100%}
+.mk-btn .ic{width:2.8mm;height:2.8mm}
+.mk-body{padding:4mm 5mm 4.5mm}
+.mk-head{display:flex;align-items:flex-end;margin-bottom:2.6mm}
+.mk-head h5{font-size:11pt;color:var(--ink);margin:0}
+.mk-head small{color:var(--muted)}
+.mk-head .mk-btn{margin-left:auto}
+.mk-toolbar{display:flex;gap:2mm;margin-bottom:2.6mm}
+.mk-input{background:#fff;border:1px solid #CBD5E1;border-radius:1.6mm;padding:1.5mm 2.4mm;color:#94A3B8;display:flex;align-items:center;gap:1.5mm}
+.mk-input.val{color:var(--ink)}
+.mk-input.focus{border:1.5px solid var(--p);color:var(--ink)}
+.mk-input.err{border:1.5px solid var(--danger);background:#FFFBFB;color:var(--ink)}
+.mk-input .ic{width:2.8mm;height:2.8mm}
+.mk-toolbar .mk-input:first-child{flex:1}
+.mk-tbl{width:100%;background:#fff;border:1px solid var(--line);border-radius:1.8mm;overflow:hidden;border-collapse:separate;border-spacing:0;margin:0;font-size:7.3pt}
+.mk-tbl th{background:#F8FAFC;color:var(--muted);font-weight:650;font-size:6.6pt;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);padding:1.5mm 2.4mm}
+.mk-tbl td{padding:1.45mm 2.4mm;border-bottom:1px solid #F1F5F9;color:var(--ink)}
+.mk-tbl tr:last-child td{border-bottom:0}
+.mk-tbl .r{text-align:right}
+.mk-tbl .act{text-align:right;white-space:nowrap}
+.mk-ib{display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:1.3mm;border:1px solid var(--line);color:var(--muted);margin-left:1mm;background:#fff}
+.mk-ib .ic{width:2.6mm;height:2.6mm}
+.mk-ib.del{color:var(--danger);border-color:#FECACA}
+.bdg{display:inline-block;padding:.2mm 1.8mm;border-radius:8px;font-size:6.6pt;font-weight:650}
+.b-info{background:#EFF6FF;color:#1D4ED8}.b-tel{background:#F5F3FF;color:#6D28D9}.b-bur{background:#FFFBEB;color:#B45309}
+.b-ko{background:var(--danger-50);color:var(--danger)}.b-low{background:var(--acc-50);color:#B45309}
+.b-admin{background:#0F172A;color:#fff}.b-user{background:var(--p-50);color:var(--p)}
+.star{color:#F59E0B}
+.mk-foot{display:flex;justify-content:space-between;color:var(--muted);margin-top:2mm;font-size:6.8pt}
+.mk-alert{display:flex;align-items:center;gap:2mm;border-radius:1.8mm;padding:1.8mm 2.6mm;margin-bottom:2.6mm;font-weight:500}
+.mk-alert .ic{width:3.2mm;height:3.2mm}
+.mk-alert.info{background:var(--info-50);color:#1E40AF;border:1px solid #BFDBFE}
+.mk-alert.err{background:var(--danger-50);color:#B91C1C;border:1px solid #FECACA}
+.mk-alert.warn{background:var(--acc-50);color:#92400E;border:1px solid #FDE68A}
+.mk-center{display:grid;place-items:center;padding:2.5mm 0 3mm}
+.mk-card{background:#fff;border:1px solid var(--line);border-radius:2.4mm;padding:4.5mm 5mm}
+.mk-card h5{font-size:11.5pt;margin:0 0 .5mm;color:var(--ink)}
+.mk-card .sub{color:var(--muted);margin-bottom:3mm}
+.mk-f{margin-bottom:1.9mm}
+.mk-f label{display:block;font-weight:600;color:var(--ink);margin-bottom:.8mm;font-size:7.2pt}
+.mk-f label i{color:var(--danger);font-style:normal}
+.mk-f .hint{color:var(--muted);font-size:6.6pt;margin-top:.6mm}
+.mk-f .msg{color:var(--danger);font-size:6.7pt;margin-top:.6mm;font-weight:550}
+.mk-row{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
+.mk-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2.5mm}
+.mk-link{color:var(--p);font-weight:600}
+.mk-sep{text-align:center;color:var(--muted);margin-top:2.6mm}
+.mk-overlay{position:absolute;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center}
+.mk-modal{background:#fff;border-radius:2.6mm;width:105mm;overflow:hidden;border:1px solid #CBD5E1}
+.mk-modal .hd{display:flex;align-items:center;padding:3mm 4mm;border-bottom:1px solid var(--line)}
+.mk-modal .hd b{font-size:9.5pt;color:var(--ink)}
+.mk-modal .hd .ic{margin-left:auto;color:var(--muted)}
+.mk-modal .bd{padding:3.5mm 4mm 1.5mm}
+.mk-modal .ft{display:flex;justify-content:flex-end;gap:2mm;padding:2.6mm 4mm;background:#F8FAFC;border-top:1px solid var(--line)}
+.mk-toast{position:absolute;right:4mm;bottom:4mm;background:#0F172A;color:#fff;border-radius:2mm;padding:2mm 3mm;display:flex;gap:1.6mm;align-items:center;font-weight:550}
+.mk-toast .ic{color:#4ADE80;width:3.2mm;height:3.2mm}
+.mk-toast.err .ic{color:#F87171}
+.mk-empty{background:#fff;border:1.5px dashed #CBD5E1;border-radius:2.4mm;text-align:center;padding:5mm 6mm}
+.mk-empty .ill{width:13mm;height:13mm;border-radius:50%;background:var(--p-50);color:var(--p);display:grid;place-items:center;margin:0 auto 2.5mm}
+.mk-empty .ill svg{width:6mm;height:6mm}
+.mk-empty h6{font-size:10pt;margin:0 0 1mm;color:var(--ink)}
+.mk-empty p{color:var(--muted);max-width:95mm;margin:0 auto 3mm}
+.mk-tip{position:absolute;background:#0F172A;color:#fff;font-size:6.6pt;padding:1.2mm 2mm;border-radius:1.4mm;white-space:nowrap}
+.mk-split{display:grid;grid-template-columns:1.55fr 1fr;gap:4mm;align-items:start}
+.mk-cats{display:grid;grid-template-columns:1fr;gap:2mm}
+.pin{position:absolute;width:5mm;height:5mm;border-radius:50%;background:var(--acc);color:#fff;font:800 7pt var(--sans);display:grid;place-items:center;border:.6mm solid #fff;z-index:5}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm;margin-top:2.5mm;font-size:8.3pt}
+.legend > div{position:relative;padding-left:6.2mm}
+.legend code{white-space:nowrap}
+.legend > div > b:first-child{position:absolute;left:0;top:.2mm;width:4.4mm;height:4.4mm;border-radius:50%;background:var(--acc);color:#fff;font-size:6.8pt;display:grid;place-items:center}
+
+/* design system */
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm;margin-bottom:3mm}
+.sw div{border:1px solid var(--line);border-radius:2mm;overflow:hidden;font-size:7.4pt}
+.sw i{display:block;height:11mm}
+.sw span{display:block;padding:1.2mm 1.8mm;line-height:1.3}
+.sw span b{display:block;color:var(--ink)}
+.sw span code{font-size:6.8pt;padding:0;border:0;background:none;color:var(--muted)}
+.ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:2.5mm;margin:1.5mm 0 3mm}
+.ds-row .mk-input{min-width:40mm;font-size:7.6pt}
+.typo div{display:flex;align-items:baseline;gap:4mm;border-bottom:1px dashed var(--line);padding:1.2mm 0}
+.typo div span:first-child{width:26mm;color:var(--muted);font-size:7.6pt}
+
+/* steps */
+.step{border-left:1.2mm solid var(--p);padding:0 0 0 4mm;margin:6mm 0 2mm}
+.step .k{font:800 7.8pt var(--sans);letter-spacing:1.4px;text-transform:uppercase;color:var(--p-600)}
+.step h3{margin:.5mm 0 1mm;font-size:12.5pt;color:var(--ink)}
+.step .meta-s{display:flex;gap:2mm;flex-wrap:wrap}
+.check li{list-style:none;position:relative;padding-left:5mm}
+.check li:before{content:"";position:absolute;left:0;top:1.2mm;width:2.6mm;height:2.6mm;border:1.4px solid var(--p);border-radius:.8mm}
+.check{padding-left:1mm}
+.tree pre{color:#CBD5E1}
+.flow{width:84%;height:auto;display:block;margin:0 auto 1mm}
+.ent{border:1.5px solid var(--p-100);border-radius:2.4mm;overflow:hidden;background:#fff;font-size:8.2pt}
+.ent .hd{background:var(--p);color:#fff;font-weight:700;padding:1.6mm 2.6mm;display:flex;justify-content:space-between}
+.ent .hd small{font:600 7pt var(--mono);color:#99F6E4}
+.ent div.r{display:flex;justify-content:space-between;padding:1mm 2.6mm;border-bottom:1px solid #F1F5F9;font-family:var(--mono);font-size:7.6pt}
+.ent div.r span:last-child{color:var(--muted)}
+.ent div.r.pk span:first-child{color:var(--p);font-weight:700}
+.ent div.r.fk span:first-child{color:#B45309;font-weight:700}
+.score td:last-child,.score th:last-child{text-align:right;white-space:nowrap}
+.score tfoot td{font-weight:800;color:var(--ink);background:var(--p-50)}
+</style>
+</head>
+<body>
+
+<!-- ======================= COUVERTURE ======================= -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="kicker">Module JavaScript · L2 IAGE · Semestre 3 — 2026/2027</div>
+    <h1>TP — GestiShop<br>Authentification, rôles<br>&amp; CRUD Produits / Catégories</h1>
+    <div class="sub">Concevoir une application web multi-écrans en JavaScript natif : inscription, connexion, droits par rôle et gestion persistante du catalogue.</div>
+    <div class="chips"><span>Destructuring</span><span>Spread</span><span>Rest</span><span>Modules ES</span><span>DOM &amp; événements</span><span>JSON</span><span>localStorage</span></div>
+  </div>
+  <div class="cover-body">
+    <div class="meta">
+      <div><b>Durée indicative</b><span>6 h encadrées + travail perso</span></div>
+      <div><b>Modalité</b><span>Individuel ou binôme</span></div>
+      <div><b>Niveau</b><span>Licence 2 — IAGE</span></div>
+      <div><b>Prérequis</b><span>Chapitres 1 à 5 du module</span></div>
+      <div><b>Outils</b><span>VS Code + Live Server, Chrome</span></div>
+      <div><b>Évaluation</b><span>Noté sur 20 (+3 bonus)</span></div>
+    </div>
+    <h3 style="margin-top:0">Sommaire</h3>
+    <div class="toc">
+      <div><b>1</b>Contexte &amp; objectifs pédagogiques</div>
+      <div><b>2</b>Cahier des charges &amp; règles de gestion</div>
+      <div><b>3</b>Droits par rôle, navigation &amp; parcours</div>
+      <div><b>4</b>Modèle de données &amp; persistance</div>
+      <div><b>5</b>Design system &amp; maquettes (8 écrans)</div>
+      <div><b>6</b>Architecture technique (modules)</div>
+      <div><b>7</b>Travail demandé — 8 étapes guidées</div>
+      <div><b>8</b>Cahier de recette (tests)</div>
+      <div><b>9</b>Exigences, barème &amp; rendu</div>
+      <div><b>A</b>Annexes : aide-mémoire &amp; pièges fréquents</div>
+    </div>
+    <div class="box info" style="margin-top:7mm">
+      <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Ce que vous allez livrer</h4>
+      Une application <b>GestiShop</b> fonctionnelle, sans framework ni serveur, dont les données (comptes, session, catégories, produits) <b>survivent au rechargement de la page</b>, et dont l'interface <b>s'adapte au rôle</b> de la personne qui l'utilise : visiteur, utilisateur ou administrateur.
+    </div>
+  </div>
+  <div class="cover-foot"><span>Enseignant : ______________________</span><span>Date de remise : ____ / ____ / 2026</span></div>
+</section>
+
+<!-- ======================= 1. CONTEXTE ======================= -->
+<section class="chapter">
+  <h2><span class="num">1</span>Contexte &amp; objectifs pédagogiques</h2>
+  <p class="lead">Depuis le début du module, la PME <b>GestiShop</b> nous sert de fil rouge : un catalogue de matériel informatique, de téléphonie et de bureautique, décrit dans le fichier <code>data.js</code>. Jusqu'ici, les produits vivaient <b>en mémoire</b> : chaque rechargement de page effaçait nos modifications, et n'importe qui pouvait tout modifier.</p>
+  <p>Le gérant demande maintenant trois évolutions :</p>
+  <div class="grid3">
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div><h4>Des comptes</h4>Chacun peut créer un compte utilisateur ; seul un administrateur peut créer un autre administrateur.</div>
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h4>Des droits</h4>Le public consulte le catalogue ; seules les personnes connectées le modifient.</div>
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><h4>Des catégories</h4>Les catégories deviennent gérables, et chaque produit doit obligatoirement en avoir une.</div>
+  </div>
+
+  <h3>Objectifs pédagogiques — à la fin de ce TP, vous saurez…</h3>
+  <table>
+    <thead><tr><th style="width:23%">Notion</th><th style="width:41%">Où vous l'utiliserez dans le TP</th><th>Exemple attendu dans votre code</th></tr></thead>
+    <tbody>
+      <tr><td><b>Destructuring</b></td><td>Lecture des formulaires, paramètres de fonctions, <code>dataset</code> des boutons, erreurs</td><td><code>const { nom, prix } = Object.fromEntries(new FormData(form))</code></td></tr>
+      <tr><td><b>Spread</b> <code>...</code></td><td>Ajout et mise à jour <b>immuables</b> des tableaux et objets stockés</td><td><code>[...produits, nouveau]</code> · <code>{ ...p, ...modifs }</code></td></tr>
+      <tr><td><b>Rest</b> <code>...</code></td><td>Retirer le mot de passe de la session, fonctions à nombre d'arguments variable</td><td><code>const { motDePasse, ...session } = user</code></td></tr>
+      <tr><td><b>Modules ES</b></td><td>Découpage en <code>services/</code>, <code>ui/</code>, <code>utils/</code> avec <code>import</code> / <code>export</code></td><td><code>import { lire } from "./storage.js"</code></td></tr>
+      <tr><td><b>DOM &amp; événements</b></td><td>Rendu des écrans, formulaires, modales, délégation d'événements, routage par <code>hashchange</code></td><td><code>tbody.addEventListener("click", …)</code> + <code>closest()</code></td></tr>
+      <tr><td><b>JSON</b></td><td>Sérialiser / désérialiser toutes les données persistées</td><td><code>JSON.stringify(data)</code> · <code>JSON.parse(texte)</code></td></tr>
+      <tr><td><b>localStorage</b></td><td>Persistance des comptes, de la session, des catégories et des produits</td><td><code>localStorage.setItem("gs_produits", …)</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Environnement de travail</h3>
+  <ul>
+    <li>Ouvrez le projet avec l'extension <b>Live Server</b> de VS Code (<code>http://127.0.0.1:5500</code>). Les modules ES <b>ne fonctionnent pas</b> en ouvrant le fichier par double-clic (<code>file://</code>) : le navigateur bloque les <code>import</code>.</li>
+    <li>Gardez les <b>DevTools</b> ouverts : onglet <i>Console</i> pour les erreurs, onglet <i>Application › Local Storage</i> pour observer vos données en direct.</li>
+    <li>Pour repartir de zéro : <code>localStorage.clear()</code> dans la console puis rechargez — le jeu de données initial est recréé.</li>
+  </ul>
+  <div class="box warn">
+    <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg> Avertissement de sécurité — à lire</h4>
+    Ce TP <b>simule</b> une authentification côté navigateur pour travailler les notions du module. Dans une vraie application, un mot de passe n'est <b>jamais</b> stocké en clair ni dans le navigateur : il est haché et vérifié par un serveur. Toute personne ouvrant les DevTools peut lire et modifier le <code>localStorage</code>. Vous le signalerez dans votre README.
+  </div>
+</section>
+
+<!-- ======================= 2. CAHIER DES CHARGES ======================= -->
+<section class="chapter">
+  <h2><span class="num">2</span>Cahier des charges</h2>
+  <h3 style="margin-top:0">2.1 Les acteurs</h3>
+  <div class="grid3">
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h4>Visiteur</h4><span class="muted">Non connecté.</span> Consulte la liste des produits et des catégories, recherche et filtre. Peut créer un compte ou se connecter. <b>Ne peut rien modifier.</b></div>
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></div><h4>Utilisateur <span class="tag">user</span></h4><span class="muted">Connecté.</span> Tout ce que fait le visiteur + <b>CRUD complet</b> des produits et des catégories. Peut se déconnecter.</div>
+    <div class="card"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h4>Administrateur <span class="tag acc">admin</span></h4><span class="muted">Connecté.</span> Tout ce que fait l'utilisateur + accès à l'écran <b>Utilisateurs</b> : liste des comptes et création de comptes <b>user ou admin</b>.</div>
+  </div>
+
+  <h3>2.2 User stories</h3>
+  <table>
+    <thead><tr><th style="width:8%">ID</th><th style="width:15%">En tant que</th><th>Je veux…</th><th style="width:11%" class="c">Priorité</th></tr></thead>
+    <tbody>
+      <tr><td>US01</td><td>Visiteur</td><td>consulter la liste des produits (nom, catégorie, prix, stock, note) et celle des catégories</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US02</td><td>Visiteur</td><td>rechercher un produit par son nom et filtrer par catégorie</td><td class="c"><span class="tag acc">Should</span></td></tr>
+      <tr><td>US03</td><td>Visiteur</td><td>créer mon compte via un formulaire d'inscription, avec des messages d'erreur clairs</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US04</td><td>Visiteur</td><td>me connecter avec mon email et mon mot de passe</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US05</td><td>Utilisateur</td><td>voir un menu de navigation adapté (mon nom, mon rôle, bouton Déconnexion)</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US06</td><td>Utilisateur</td><td>ajouter, modifier et supprimer une catégorie</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US07</td><td>Utilisateur</td><td>ajouter, modifier et supprimer un produit rattaché à une catégorie</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US08</td><td>Utilisateur</td><td>être guidé vers la création d'une catégorie quand il n'en existe aucune</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US09</td><td>Utilisateur</td><td>rester connecté après un rechargement de la page, et pouvoir me déconnecter</td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US10</td><td>Administrateur</td><td>voir la liste des comptes et créer un compte utilisateur <b>ou administrateur</b></td><td class="c"><span class="tag red">Must</span></td></tr>
+      <tr><td>US11</td><td>Utilisateur</td><td>recevoir un retour visuel (toast) après chaque action, et confirmer les suppressions</td><td class="c"><span class="tag acc">Should</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 Règles de gestion</h3>
+  <table>
+    <thead><tr><th style="width:8%">Réf.</th><th>Règle</th></tr></thead>
+    <tbody>
+      <tr><td><b>RG01</b></td><td>Inscription : prénom, nom, email, mot de passe et confirmation sont <b>obligatoires</b> ; prénom et nom ≥ 2 caractères.</td></tr>
+      <tr><td><b>RG02</b></td><td>L'email est <b>unique</b> (comparaison insensible à la casse) et enregistré en minuscules.</td></tr>
+      <tr><td><b>RG03</b></td><td>Mot de passe : <b>8 caractères minimum, au moins 1 majuscule et 1 chiffre</b> ; la confirmation doit être identique.</td></tr>
+      <tr><td><b>RG04</b></td><td>Une inscription publique crée <b>toujours</b> un compte de rôle <code>user</code>. Le formulaire public ne contient pas de champ « rôle ».</td></tr>
+      <tr><td><b>RG05</b></td><td>Seul un <b>administrateur connecté</b> peut créer un compte <code>admin</code>. La vérification est faite <b>dans le service</b> (<code>auth.js</code>), pas seulement dans l'interface.</td></tr>
+      <tr><td><b>RG06</b></td><td>L'écran <code>#/utilisateurs</code> est inaccessible à un non-administrateur : redirection vers <code>#/produits</code>.</td></tr>
+      <tr><td><b>RG07</b></td><td>Visiteur : lecture seule. Les boutons <i>Ajouter / Modifier / Supprimer</i> <b>ne sont pas générés</b> dans le DOM (et non simplement masqués en CSS) ; les services refusent toute écriture sans session.</td></tr>
+      <tr><td><b>RG08</b></td><td>Une catégorie liée à au moins un produit <b>ne peut pas être supprimée</b> ; le message indique le nombre de produits concernés.</td></tr>
+      <tr><td><b>RG09</b></td><td>Le <b>code</b> d'une catégorie est généré à partir du libellé (<code>"Téléphonie" → "telephonie"</code>), unique et <b>non modifiable</b> ; seuls libellé et description sont modifiables.</td></tr>
+      <tr><td><b>RG10</b></td><td>Une personne connectée qui ouvre <code>#/connexion</code> ou <code>#/inscription</code> est redirigée vers <code>#/produits</code>.</td></tr>
+      <tr><td><b>RG11</b></td><td><b>Pas de catégorie ⇒ pas de produit</b> : s'il n'existe aucune catégorie, le bouton « Nouveau produit » est désactivé, un message invite à créer une catégorie, et <code>creerProduit()</code> lève une erreur.</td></tr>
+      <tr><td><b>RG12</b></td><td>Tout produit référence une catégorie <b>existante</b> : le champ catégorie est une liste déroulante alimentée par les catégories enregistrées.</td></tr>
+      <tr><td><b>RG13</b></td><td>Produit : nom ≥ 2 caractères, prix entier &gt; 0, stock entier ≥ 0, note comprise entre 0 et 5.</td></tr>
+      <tr><td><b>RG14</b></td><td>Toute suppression est précédée d'une <b>confirmation</b> explicite.</td></tr>
+      <tr><td><b>RG15</b></td><td>La session survit au rechargement, ne contient <b>jamais</b> le mot de passe, et est supprimée à la déconnexion.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 3. DROITS & NAVIGATION ======================= -->
+<section class="chapter">
+  <h2><span class="num">3</span>Droits par rôle, navigation &amp; parcours</h2>
+  <h3 style="margin-top:0">3.1 Matrice des droits</h3>
+  <table>
+    <thead><tr><th>Fonctionnalité / élément d'interface</th><th class="c" style="width:15%">Visiteur</th><th class="c" style="width:15%">Utilisateur</th><th class="c" style="width:15%">Admin</th></tr></thead>
+    <tbody>
+      <tr><td>Voir la liste des produits et des catégories, rechercher, filtrer</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Liens <i>Se connecter</i> et <i>Créer un compte</i></td><td class="c yes">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+      <tr><td>Ajouter / modifier / supprimer une <b>catégorie</b></td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Ajouter / modifier / supprimer un <b>produit</b></td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Avatar, nom, rôle et bouton <i>Déconnexion</i> dans la barre de navigation</td><td class="c no">—</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Lien <i>Utilisateurs</i> et écran de gestion des comptes</td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+      <tr><td>Créer un compte de rôle <code>user</code></td><td class="c yes">✓ <span class="small muted">(le sien)</span></td><td class="c no">—</td><td class="c yes">✓</td></tr>
+      <tr><td>Créer un compte de rôle <code>admin</code></td><td class="c no">—</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 Barre de navigation selon le rôle</h3>
+  <p class="muted small">Un seul composant (<code>navbar.js</code>) génère ces trois variantes à partir de la session.</p>
+  <div class="fig avoid" style="margin:0 0 2mm"><div class="mk"><div class="mk-nav">
+    <div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div>
+    <div class="mk-right"><span class="tag gray">Visiteur</span><span class="mk-btn ghost">Se connecter</span><span class="mk-btn primary">Créer un compte</span></div></div></div></div>
+  <div class="fig avoid" style="margin-bottom:2mm"><div class="mk"><div class="mk-nav">
+    <div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div>
+    <div class="mk-right"><span class="tag">Utilisateur</span><span class="mk-av">AD</span><div class="mk-who"><b>Awa Diallo</b><small>Utilisateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div></div></div>
+  <div class="fig avoid"><div class="mk"><div class="mk-nav">
+    <div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span><span>Utilisateurs</span></div>
+    <div class="mk-right"><span class="tag acc">Admin</span><span class="mk-av" style="background:#0F172A">AG</span><div class="mk-who"><b>Admin GestiShop</b><small>Administrateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div></div></div>
+
+  <h3>3.3 Parcours utilisateur et routes</h3>
+  <svg class="flow" viewBox="0 0 690 250" font-family="-apple-system,Helvetica,Arial" font-size="10">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94A3B8"/></marker></defs>
+    <rect x="4" y="112" width="96" height="44" rx="22" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="52" y="138" text-anchor="middle" font-weight="700" fill="#0F172A">Visiteur</text>
+    <rect x="140" y="104" width="160" height="60" rx="8" fill="#F0FDFA" stroke="#0F766E"/>
+    <text x="220" y="126" text-anchor="middle" font-weight="700" fill="#134E4A">Catalogue (lecture seule)</text>
+    <text x="220" y="142" text-anchor="middle" fill="#475569" font-family="Menlo" font-size="8.5">#/produits · #/categories</text>
+    <text x="220" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">recherche + filtre</text>
+    <rect x="360" y="44" width="140" height="44" rx="8" fill="#fff" stroke="#0F766E"/>
+    <text x="430" y="63" text-anchor="middle" font-weight="700" fill="#0F172A">Connexion</text>
+    <text x="430" y="78" text-anchor="middle" fill="#475569" font-family="Menlo" font-size="8.5">#/connexion</text>
+    <rect x="360" y="180" width="140" height="44" rx="8" fill="#fff" stroke="#0F766E"/>
+    <text x="430" y="199" text-anchor="middle" font-weight="700" fill="#0F172A">Inscription</text>
+    <text x="430" y="214" text-anchor="middle" fill="#475569" font-family="Menlo" font-size="8.5">#/inscription · rôle = user</text>
+    <rect x="545" y="104" width="140" height="60" rx="8" fill="#0F766E"/>
+    <text x="615" y="126" text-anchor="middle" font-weight="700" fill="#fff">Espace connecté</text>
+    <text x="615" y="142" text-anchor="middle" fill="#CCFBF1" font-size="8.5">CRUD Produits</text>
+    <text x="615" y="155" text-anchor="middle" fill="#CCFBF1" font-size="8.5">CRUD Catégories</text>
+    <rect x="545" y="196" width="140" height="44" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+    <text x="615" y="215" text-anchor="middle" font-weight="700" fill="#92400E">Utilisateurs</text>
+    <text x="615" y="230" text-anchor="middle" fill="#92400E" font-family="Menlo" font-size="8.5">#/utilisateurs (admin)</text>
+    <path d="M100 134H138" stroke="#0F766E" stroke-width="1.5" marker-end="url(#ar)"/>
+    <path d="M300 118L358 76" stroke="#0F766E" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+    <text x="300" y="88" fill="#0F766E" font-size="8.5" font-weight="600">Se connecter</text>
+    <path d="M300 150L358 192" stroke="#0F766E" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+    <text x="292" y="190" fill="#0F766E" font-size="8.5" font-weight="600">Créer un compte</text>
+    <path d="M500 66L560 102" stroke="#0F766E" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+    <text x="515" y="74" fill="#0F766E" font-size="8.5" font-weight="600">succès</text>
+    <path d="M500 202L560 166" stroke="#0F766E" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+    <text x="502" y="176" fill="#0F766E" font-size="8.5" font-weight="600">connexion auto</text>
+    <path d="M615 164V194" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="620" y="182" fill="#B45309" font-size="8.5" font-weight="600">si admin</text>
+    <path d="M615 104V18H220V102" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ar2)"/>
+    <text x="420" y="13" text-anchor="middle" fill="#64748B" font-size="8.5" font-weight="600">Déconnexion → retour au catalogue en lecture seule</text>
+  </svg>
+  <table>
+    <thead><tr><th style="width:22%">Route</th><th style="width:22%">Écran</th><th>Accès / garde</th></tr></thead>
+    <tbody>
+      <tr><td><code>#/produits</code> <span class="small muted">(défaut)</span></td><td>Produits</td><td>Tous. Colonne « Actions » et bouton « Nouveau produit » uniquement si connecté.</td></tr>
+      <tr><td><code>#/categories</code></td><td>Catégories</td><td>Tous. Formulaire et actions uniquement si connecté.</td></tr>
+      <tr><td><code>#/connexion</code>, <code>#/inscription</code></td><td>Authentification</td><td>Visiteur uniquement ; connecté ⇒ redirection <code>#/produits</code> (RG10).</td></tr>
+      <tr><td><code>#/utilisateurs</code></td><td>Gestion des comptes</td><td>Admin uniquement ; sinon redirection <code>#/produits</code> (RG06).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 4. DONNÉES ======================= -->
+<section class="chapter">
+  <h2><span class="num">4</span>Modèle de données &amp; persistance</h2>
+  <p>Les produits gardent <b>exactement la même structure</b> que dans <code>data.js</code> : <code>{ id, nom, categorie, prix, stock, note }</code>. Le champ <code>categorie</code> contient le <b>code</b> d'une catégorie : c'est la clé de liaison entre les deux entités.</p>
+  <div class="grid3 avoid" style="align-items:start;margin:3mm 0 1mm">
+    <div class="ent"><div class="hd">Utilisateur <small>gs_users</small></div>
+      <div class="r pk"><span>id</span><span>number</span></div><div class="r"><span>prenom</span><span>string</span></div><div class="r"><span>nom</span><span>string</span></div><div class="r"><span>email</span><span>string, unique</span></div><div class="r"><span>motDePasse</span><span>string</span></div><div class="r"><span>role</span><span>"user" | "admin"</span></div><div class="r"><span>creeLe</span><span>ISO date</span></div></div>
+    <div class="ent"><div class="hd">Catégorie <small>gs_categories</small></div>
+      <div class="r pk"><span>id</span><span>number</span></div><div class="r pk"><span>code</span><span>string, unique, fixe</span></div><div class="r"><span>libelle</span><span>string</span></div><div class="r"><span>description</span><span>string</span></div>
+      <div style="padding:2mm 2.6mm;font-size:7.6pt;color:#B45309;background:#FFFBEB"><b>1 catégorie ⟶ 0..n produits</b><br>via <code style="font-size:7pt">produit.categorie === categorie.code</code></div></div>
+    <div class="ent"><div class="hd">Produit <small>gs_produits</small></div>
+      <div class="r pk"><span>id</span><span>number</span></div><div class="r"><span>nom</span><span>string</span></div><div class="r fk"><span>categorie</span><span>→ categorie.code</span></div><div class="r"><span>prix</span><span>number (FCFA)</span></div><div class="r"><span>stock</span><span>number</span></div><div class="r"><span>note</span><span>number 0–5</span></div></div>
+  </div>
+
+  <h3>4.1 Clés du localStorage</h3>
+  <table>
+    <thead><tr><th style="width:21%">Clé</th><th style="width:24%">Contenu (JSON)</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>gs_users</code></td><td>Tableau d'utilisateurs</td><td>Tous les comptes. Contient un administrateur initial.</td></tr>
+      <tr><td><code>gs_session</code></td><td>Objet utilisateur <b>sans</b> mot de passe, ou absente</td><td>Présente ⇒ quelqu'un est connecté. Supprimée à la déconnexion.</td></tr>
+      <tr><td><code>gs_categories</code></td><td>Tableau de catégories</td><td>Initialisé à partir des catégories distinctes de <code>data.js</code>.</td></tr>
+      <tr><td><code>gs_produits</code></td><td>Tableau de produits</td><td>Initialisé avec une <b>copie</b> des produits de <code>data.js</code>.</td></tr>
+    </tbody>
+  </table>
+  <div class="code short"><div class="lbl"><span>Exemples d&#x27;enregistrements</span><b>JSON</b></div><pre><span class="t-com">// Utilisateur — clé gs_users (tableau)</span>
+{ <span class="t-str">"id"</span>: <span class="t-num">2</span>, <span class="t-str">"prenom"</span>: <span class="t-str">"Awa"</span>, <span class="t-str">"nom"</span>: <span class="t-str">"Diallo"</span>, <span class="t-str">"email"</span>: <span class="t-str">"awa.diallo@group.sn"</span>,
+  <span class="t-str">"motDePasse"</span>: <span class="t-str">"Secret2026"</span>, <span class="t-str">"role"</span>: <span class="t-str">"user"</span>, <span class="t-str">"creeLe"</span>: <span class="t-str">"2026-12-07T09:30:00.000Z"</span> }
+
+<span class="t-com">// Session — clé gs_session (objet SANS motDePasse, ou absente)</span>
+{ <span class="t-str">"id"</span>: <span class="t-num">2</span>, <span class="t-str">"prenom"</span>: <span class="t-str">"Awa"</span>, <span class="t-str">"nom"</span>: <span class="t-str">"Diallo"</span>, <span class="t-str">"email"</span>: <span class="t-str">"awa.diallo@group.sn"</span>,
+  <span class="t-str">"role"</span>: <span class="t-str">"user"</span>, <span class="t-str">"creeLe"</span>: <span class="t-str">"2026-12-07T09:30:00.000Z"</span> }
+
+<span class="t-com">// Catégorie — clé gs_categories (tableau)</span>
+{ <span class="t-str">"id"</span>: <span class="t-num">1</span>, <span class="t-str">"code"</span>: <span class="t-str">"informatique"</span>, <span class="t-str">"libelle"</span>: <span class="t-str">"Informatique"</span>, <span class="t-str">"description"</span>: <span class="t-str">""</span> }
+
+<span class="t-com">// Produit — clé gs_produits (tableau) : MÊME structure que data.js</span>
+{ <span class="t-str">"id"</span>: <span class="t-num">1</span>, <span class="t-str">"nom"</span>: <span class="t-str">"Ordinateur portable HP"</span>, <span class="t-str">"categorie"</span>: <span class="t-str">"informatique"</span>,
+  <span class="t-str">"prix"</span>: <span class="t-num">450000</span>, <span class="t-str">"stock"</span>: <span class="t-num">8</span>, <span class="t-str">"note"</span>: <span class="t-num">4.5</span> }</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Compte administrateur initial (créé par <code>seed.js</code>)</h4>
+    Email : <code>admin@gestishop.sn</code> — Mot de passe : <code>Admin@2026</code>. Sans ce compte, personne ne pourrait créer d'administrateur (RG05).</div>
+
+  <h3>4.2 Code fourni</h3>
+  <p>Ces deux modules vous sont <b>donnés</b>. Lisez-les attentivement : ils utilisent déjà le destructuring, le spread et JSON.</p>
+  <div class="code short"><div class="lbl"><span>js/services/storage.js</span><b>FOURNI</b></div><pre><span class="t-com">// js/services/storage.js — FOURNI</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> KEYS = Object.<span class="t-fn">freeze</span>({
+  USERS: <span class="t-str">"gs_users"</span>,
+  SESSION: <span class="t-str">"gs_session"</span>,
+  CATEGORIES: <span class="t-str">"gs_categories"</span>,
+  PRODUITS: <span class="t-str">"gs_produits"</span>,
+});
+
+<span class="t-com">// Lit une clé et la convertit depuis JSON (valeur par défaut si absente)</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> lire = (cle, valeurParDefaut = []) =&gt; {
+  <span class="t-kw">const</span> brut = localStorage.<span class="t-fn">getItem</span>(cle);          <span class="t-com">// toujours une chaîne... ou null</span>
+  <span class="t-kw">if</span> (brut === <span class="t-kw">null</span>) <span class="t-kw">return</span> valeurParDefaut;
+  <span class="t-kw">try</span> {
+    <span class="t-kw">return</span> JSON.<span class="t-fn">parse</span>(brut);
+  } <span class="t-kw">catch</span> {
+    console.<span class="t-fn">warn</span>(`Donnée corrompue pour ${cle} : valeur par défaut utilisée.`);
+    <span class="t-kw">return</span> valeurParDefaut;
+  }
+};
+
+<span class="t-com">// Écrit une valeur JS en la convertissant en JSON</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> ecrire = (cle, valeur) =&gt; localStorage.<span class="t-fn">setItem</span>(cle, JSON.<span class="t-fn">stringify</span>(valeur));
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> supprimer = (cle) =&gt; localStorage.<span class="t-fn">removeItem</span>(cle);</pre></div>
+  <div class="code"><div class="lbl"><span>js/services/seed.js</span><b>FOURNI</b></div><pre><span class="t-com">// js/services/seed.js — FOURNI</span>
+<span class="t-kw">import</span> { produits } <span class="t-kw">from</span> <span class="t-str">"../data.js"</span>;
+<span class="t-kw">import</span> { KEYS, lire, ecrire } <span class="t-kw">from</span> <span class="t-str">"./storage.js"</span>;
+
+<span class="t-kw">const</span> LIBELLES = { informatique: <span class="t-str">"Informatique"</span>, telephonie: <span class="t-str">"Téléphonie"</span>, bureautique: <span class="t-str">"Bureautique"</span> };
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> initialiserDonnees = () =&gt; {
+  <span class="t-com">// 1. Catégories déduites des produits : SPREAD d'un Set =&gt; codes uniques</span>
+  <span class="t-kw">if</span> (<span class="t-fn">lire</span>(KEYS.CATEGORIES, <span class="t-kw">null</span>) === <span class="t-kw">null</span>) {
+    <span class="t-kw">const</span> codes = [...<span class="t-kw">new</span> <span class="t-fn">Set</span>(produits.<span class="t-fn">map</span>(({ categorie }) =&gt; categorie))];
+    <span class="t-kw">const</span> categories = codes.<span class="t-fn">map</span>((code, index) =&gt; ({
+      id: index + <span class="t-num">1</span>,
+      code,
+      libelle: LIBELLES[code] ?? code,
+      description: <span class="t-str">""</span>,
+    }));
+    <span class="t-fn">ecrire</span>(KEYS.CATEGORIES, categories);
+  }
+
+  <span class="t-com">// 2. Produits : copie de chaque objet (on ne modifie jamais data.js)</span>
+  <span class="t-kw">if</span> (<span class="t-fn">lire</span>(KEYS.PRODUITS, <span class="t-kw">null</span>) === <span class="t-kw">null</span>) {
+    <span class="t-fn">ecrire</span>(KEYS.PRODUITS, produits.<span class="t-fn">map</span>((produit) =&gt; ({ ...produit })));
+  }
+
+  <span class="t-com">// 3. Premier administrateur (sinon personne ne pourrait en créer)</span>
+  <span class="t-kw">if</span> (<span class="t-fn">lire</span>(KEYS.USERS, <span class="t-kw">null</span>) === <span class="t-kw">null</span>) {
+    <span class="t-fn">ecrire</span>(KEYS.USERS, [{
+      id: <span class="t-num">1</span>, prenom: <span class="t-str">"Admin"</span>, nom: <span class="t-str">"GestiShop"</span>, email: <span class="t-str">"admin@gestishop.sn"</span>,
+      motDePasse: <span class="t-str">"Admin@2026"</span>, role: <span class="t-str">"admin"</span>, creeLe: <span class="t-kw">new</span> <span class="t-fn">Date</span>().<span class="t-fn">toISOString</span>(),
+    }]);
+  }
+};</pre></div>
+</section>
+
+<!-- ======================= 5. DESIGN & MAQUETTES ======================= -->
+<section class="chapter">
+  <h2><span class="num">5</span>Design system &amp; maquettes</h2>
+  <p>Les maquettes suivantes sont <b>la référence visuelle</b> du TP. Vous êtes libres sur les détails (icônes, ombres, espacements), mais la <b>structure</b>, la <b>hiérarchie</b> et les <b>états</b> (vide, erreur, succès, désactivé) doivent être respectés.</p>
+  <h3>5.1 Palette (variables CSS)</h3>
+  <div class="sw">
+    <div><i style="background:#0F766E"></i><span><b>Primaire</b><code>--primary #0F766E</code></span></div>
+    <div><i style="background:#F0FDFA"></i><span><b>Primaire clair</b><code>--primary-50 #F0FDFA</code></span></div>
+    <div><i style="background:#F59E0B"></i><span><b>Accent</b><code>--accent #F59E0B</code></span></div>
+    <div><i style="background:#DC2626"></i><span><b>Danger</b><code>--danger #DC2626</code></span></div>
+    <div><i style="background:#16A34A"></i><span><b>Succès</b><code>--success #16A34A</code></span></div>
+    <div><i style="background:#0F172A"></i><span><b>Texte</b><code>--ink #0F172A</code></span></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">5.2 Typographie</h3>
+      <div class="typo">
+        <div><span>Titre d'écran</span><span style="font-size:15pt;font-weight:700;color:#0F172A">Catalogue produits</span></div>
+        <div><span>Titre de carte</span><span style="font-size:11.5pt;font-weight:650;color:#0F172A">Nouveau produit</span></div>
+        <div><span>Texte courant</span><span style="font-size:9.5pt">14 px · interligne 1,5</span></div>
+        <div><span>Libellé / aide</span><span style="font-size:8pt;color:#64748B">12 px · gris #64748B</span></div>
+      </div>
+      <p class="small muted" style="margin-top:2mm">Police système : <code>system-ui, -apple-system, "Segoe UI", Roboto, sans-serif</code>.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">5.3 Principes UX à appliquer</h3>
+      <ul class="small">
+        <li><b>Un seul bouton primaire</b> par écran (l'action principale).</li>
+        <li><b>Feedback immédiat</b> : toast après chaque création, modification ou suppression.</li>
+        <li><b>Erreurs sous le champ concerné</b>, en rouge, avec un texte qui dit comment corriger.</li>
+        <li><b>États vides utiles</b> : expliquer pourquoi c'est vide et proposer l'action suivante.</li>
+        <li><b>Actions destructrices</b> en rouge, toujours confirmées.</li>
+        <li><b>Accessibilité</b> : chaque champ a un <code>&lt;label for&gt;</code>, contraste ≥ 4,5:1, navigation au clavier.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>5.4 Composants</h3>
+  <div class="ds-row mk" style="box-shadow:none;border:0;background:none;font-size:7.8pt">
+    <span class="mk-btn primary"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Primaire</span><span class="mk-btn ghost">Secondaire</span><span class="mk-btn danger"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg> Danger</span><span class="mk-btn disabled">Désactivé</span>
+    <span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span>
+    <span class="bdg b-info">Informatique</span><span class="bdg b-tel">Téléphonie</span><span class="bdg b-bur">Bureautique</span><span class="bdg b-ko">Rupture</span><span class="bdg b-low">Stock faible</span><span class="bdg b-admin">admin</span><span class="bdg b-user">user</span>
+  </div>
+  <div class="ds-row mk" style="box-shadow:none;border:0;background:none">
+    <span class="mk-input">Par défaut</span><span class="mk-input focus">Focus</span><span class="mk-input err">Erreur</span><span class="mk-input" style="background:#F1F5F9">Désactivé</span>
+  </div>
+
+  <div class="fig" style="margin-top:4mm">
+    <div class="fig-cap"><b>Écran M1 — Catalogue produits (visiteur)</b><span class="muted small">US01, US02, RG07</span><span class="tag gray">#/produits</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/produits</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div>
+          <div class="mk-right"><span class="mk-btn ghost">Se connecter</span><span class="mk-btn primary">Créer un compte</span></div></div>
+        <div class="mk-body">
+          <div class="mk-alert info"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Vous consultez le catalogue en lecture seule. <span class="mk-link">Connectez-vous</span>&nbsp;pour ajouter, modifier ou supprimer des produits.</div>
+          <div class="mk-head"><div><h5>Catalogue produits</h5><small>10 produits · 3 catégories</small></div></div>
+          <div class="mk-toolbar"><span class="mk-input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Rechercher un produit…</span><span class="mk-input" style="width:42mm">Toutes les catégories ▾</span></div>
+          <table class="mk-tbl"><thead><tr><th>Produit</th><th>Catégorie</th><th class="r">Prix</th><th class="r">Stock</th><th class="r">Note</th></tr></thead><tbody><tr><td><b>Ordinateur portable HP</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">450 000</td><td class="r">8</td><td class="r"><span class="star">★</span> 4.5</td></tr><tr><td><b>Souris sans fil</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">7 500</td><td class="r">45</td><td class="r"><span class="star">★</span> 4.1</td></tr><tr><td><b>Clé USB 64 Go</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">6 000</td><td class="r"><span class="bdg b-ko">Rupture</span></td><td class="r"><span class="star">★</span> 3.9</td></tr><tr><td><b>Smartphone Samsung A15</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">115 000</td><td class="r">12</td><td class="r"><span class="star">★</span> 4.3</td></tr><tr><td><b>Écouteurs Bluetooth</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">15 000</td><td class="r">30</td><td class="r"><span class="star">★</span> 4.0</td></tr><tr><td><b>Chargeur rapide 25W</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">9 000</td><td class="r"><span class="bdg b-low">3 · faible</span></td><td class="r"><span class="star">★</span> 4.2</td></tr><tr><td><b>Imprimante Canon</b></td><td><span class="bdg b-bur">Bureautique</span></td><td class="r">85 000</td><td class="r">5</td><td class="r"><span class="star">★</span> 3.8</td></tr></tbody></table>
+          <div class="mk-foot"><span>7 produits affichés sur 10</span><span>Prix en FCFA</span></div>
+        </div>
+      </div>
+      <span class="pin" style="top:14.5mm;right:4mm">1</span>
+      <span class="pin" style="top:22mm;left:2mm">2</span>
+      <span class="pin" style="top:41mm;left:2mm">3</span>
+      <span class="pin" style="top:51mm;right:2mm">4</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Visiteur : appels à l'action « Se connecter » et « Créer un compte ».</div>
+      <div><b>2</b>Bandeau qui explique <i>pourquoi</i> il n'y a pas d'actions.</div>
+      <div><b>3</b>Recherche en temps réel (<code>input</code>) + filtre par catégorie.</div>
+      <div><b>4</b>Aucune colonne « Actions » : les boutons n'existent pas dans le DOM.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M2 — Inscription (visiteur)</b><span class="muted small">US03, RG01 à RG04</span><span class="tag gray">#/inscription</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/inscription</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span>Produits</span><span>Catégories</span></div>
+          <div class="mk-right"><span class="mk-btn ghost">Se connecter</span><span class="mk-btn primary">Créer un compte</span></div></div>
+        <div class="mk-center"><div class="mk-card" style="width:96mm">
+          <h5 style="margin-bottom:2.5mm">Créer un compte</h5>
+          <div class="mk-row"><div class="mk-f"><label>Prénom <i>*</i></label><span class="mk-input val">Awa</span></div><div class="mk-f"><label>Nom <i>*</i></label><span class="mk-input val">Diallo</span></div></div>
+          <div class="mk-f"><label>Adresse email <i>*</i></label><span class="mk-input err">awa.diallo@group.sn</span><div class="msg">Un compte existe déjà avec cet email.</div></div>
+          <div class="mk-f"><label>Mot de passe <i>*</i></label><span class="mk-input focus">••••••••••</span><div class="hint">8 caractères minimum, dont 1 majuscule et 1 chiffre.</div></div>
+          <div class="mk-f"><label>Confirmer le mot de passe <i>*</i></label><span class="mk-input val">••••••••••</span></div>
+          <span class="mk-btn primary lg">Créer mon compte</span>
+          <div class="mk-sep">Déjà inscrit ? <span class="mk-link">Se connecter</span></div>
+        </div></div>
+      </div>
+      <span class="pin" style="top:42mm;left:40mm">1</span>
+      <span class="pin" style="top:55mm;right:40mm">2</span>
+      <span class="pin" style="top:67mm;left:40mm">3</span>
+      <span class="pin" style="top:93mm;right:40mm">4</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Champs obligatoires signalés par <code>*</code> ; deux colonnes pour prénom/nom.</div>
+      <div><b>2</b>Erreur affichée <b>sous le champ</b> (bordure rouge + message).</div>
+      <div><b>3</b>Règle du mot de passe affichée <b>avant</b> la saisie (aide).</div>
+      <div><b>4</b>Pas de champ « rôle » : le compte est toujours <code>user</code> (RG04).</div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M3 — Connexion</b><span class="muted small">US04, RG15</span><span class="tag gray">#/connexion</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/connexion</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span>Produits</span><span>Catégories</span></div>
+          <div class="mk-right"><span class="mk-btn ghost">Se connecter</span><span class="mk-btn primary">Créer un compte</span></div></div>
+        <div class="mk-center"><div class="mk-card" style="width:84mm">
+          <h5 style="margin-bottom:2.5mm">Connexion</h5>
+          <div class="mk-alert err"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg> Email ou mot de passe incorrect.</div>
+          <div class="mk-f"><label>Adresse email</label><span class="mk-input val">awa.diallo@group.sn</span></div>
+          <div class="mk-f"><label>Mot de passe</label><span class="mk-input focus">••••••••</span></div>
+          <span class="mk-btn primary lg">Se connecter</span>
+          <div class="mk-sep">Pas encore de compte ? <span class="mk-link">Créer un compte</span></div>
+        </div></div>
+      </div>
+      <span class="pin" style="top:36mm;right:47mm">1</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Message <b>volontairement générique</b> : on ne dit pas si c'est l'email ou le mot de passe qui est faux (on ne révèle pas quels comptes existent).</div>
+      <div><b>→</b>Succès : session enregistrée sans mot de passe, toast « Bienvenue Awa », redirection vers <code>#/produits</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M4 — Produits (utilisateur connecté)</b><span class="muted small">US05, US07, US11</span><span class="tag">#/produits</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/produits</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div>
+          <div class="mk-right"><span class="mk-av">AD</span><div class="mk-who"><b>Awa Diallo</b><small>Utilisateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div>
+        <div class="mk-body">
+          <div class="mk-head"><div><h5>Produits</h5><small>10 produits · 3 catégories</small></div><span class="mk-btn primary"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Nouveau produit</span></div>
+          <div class="mk-toolbar"><span class="mk-input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Rechercher un produit…</span><span class="mk-input" style="width:42mm">Toutes les catégories ▾</span></div>
+          <table class="mk-tbl"><thead><tr><th>Produit</th><th>Catégorie</th><th class="r">Prix</th><th class="r">Stock</th><th class="r">Note</th><th class="act">Actions</th></tr></thead><tbody><tr><td><b>Ordinateur portable HP</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">450 000</td><td class="r">8</td><td class="r"><span class="star">★</span> 4.5</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr><tr><td><b>Souris sans fil</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">7 500</td><td class="r">45</td><td class="r"><span class="star">★</span> 4.1</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr><tr><td><b>Clé USB 64 Go</b></td><td><span class="bdg b-info">Informatique</span></td><td class="r">6 000</td><td class="r"><span class="bdg b-ko">Rupture</span></td><td class="r"><span class="star">★</span> 3.9</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr><tr><td><b>Smartphone Samsung A15</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">115 000</td><td class="r">12</td><td class="r"><span class="star">★</span> 4.3</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr><tr><td><b>Écouteurs Bluetooth</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">15 000</td><td class="r">30</td><td class="r"><span class="star">★</span> 4.0</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr><tr><td><b>Chargeur rapide 25W</b></td><td><span class="bdg b-tel">Téléphonie</span></td><td class="r">9 000</td><td class="r"><span class="bdg b-low">3 · faible</span></td><td class="r"><span class="star">★</span> 4.2</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr></tbody></table>
+          <div class="mk-foot"><span>6 produits affichés sur 10</span><span>Prix en FCFA</span></div>
+        </div>
+        <div class="mk-toast"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Produit « Clé USB 64 Go » modifié.</div>
+      </div>
+      <span class="pin" style="top:7.5mm;right:56mm">1</span>
+      <span class="pin" style="top:17mm;right:2mm">2</span>
+      <span class="pin" style="top:40mm;right:2mm">3</span>
+      <span class="pin" style="bottom:4.5mm;right:64mm">4</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Identité (initiales, nom, rôle) et déconnexion toujours visibles.</div>
+      <div><b>2</b>Action principale de l'écran : un seul bouton primaire.</div>
+      <div><b>3</b>Colonne « Actions » générée <b>seulement</b> si connecté ; icône de suppression en rouge.</div>
+      <div><b>4</b>Toast de confirmation, disparaît après 3 s (<code>aria-live="polite"</code>).</div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M5 — Formulaire produit (modale)</b><span class="muted small">US07, RG12, RG13</span><span class="tag">&lt;dialog&gt;</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/produits</span></div>
+      <div class="mk-screen" style="height:79mm">
+        <div class="mk-nav" style="opacity:.6"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div></div>
+        <div class="mk-overlay"><div class="mk-modal">
+          <div class="hd"><b>Nouveau produit</b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+          <div class="bd">
+            <div class="mk-f"><label>Nom du produit <i>*</i></label><span class="mk-input val">Disque dur externe 1 To</span></div>
+            <div class="mk-f"><label>Catégorie <i>*</i></label><span class="mk-input focus" style="justify-content:space-between">Informatique <span>▾</span></span><div class="hint">Liste alimentée par les catégories enregistrées.</div></div>
+            <div class="mk-row3">
+              <div class="mk-f"><label>Prix (FCFA) <i>*</i></label><span class="mk-input val">42 000</span></div>
+              <div class="mk-f"><label>Stock <i>*</i></label><span class="mk-input err">-2</span><div class="msg">Doit être ≥ 0.</div></div>
+              <div class="mk-f"><label>Note (0–5)</label><span class="mk-input val">4.2</span></div>
+            </div>
+          </div>
+          <div class="ft"><span class="mk-btn ghost">Annuler</span><span class="mk-btn primary">Enregistrer</span></div>
+        </div></div>
+      </div>
+      <span class="pin" style="top:33mm;left:28mm">1</span>
+      <span class="pin" style="top:52mm;right:28mm">2</span>
+      <span class="pin" style="top:70mm;right:28mm">3</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>La même modale sert à la création <b>et</b> à la modification (champ caché <code>id</code> pré-rempli).</div>
+      <div><b>2</b>Validation avant enregistrement, message sous le champ fautif.</div>
+      <div><b>3</b>« Annuler » ferme sans rien enregistrer ; <kbd>Échap</kbd> aussi (comportement natif de <code>&lt;dialog&gt;</code>).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M6 — Produits, état « aucune catégorie »</b><span class="muted small">US08, RG11</span><span class="tag red">cas limite</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/produits</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span class="on">Produits</span><span>Catégories</span></div>
+          <div class="mk-right"><span class="mk-av">AD</span><div class="mk-who"><b>Awa Diallo</b><small>Utilisateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div>
+        <div class="mk-body" style="position:relative">
+          <div class="mk-head"><div><h5>Produits</h5><small>0 produit · 0 catégorie</small></div><span class="mk-btn disabled"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Nouveau produit</span></div>
+          <div class="mk-tip" style="right:5mm;top:13mm">Créez d'abord une catégorie</div>
+          <div class="mk-alert warn" style="margin-top:5mm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg> Un produit doit appartenir à une catégorie. Aucune catégorie n'existe pour le moment.</div>
+          <div class="mk-empty"><div class="ill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><h6>Aucune catégorie disponible</h6>
+            <p>Pour ajouter des produits, commencez par créer au moins une catégorie (ex. : Informatique, Téléphonie…).</p>
+            <span class="mk-btn primary"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Créer une catégorie</span></div>
+        </div>
+      </div>
+      <span class="pin" style="top:17mm;right:2mm">1</span>
+      <span class="pin" style="top:33mm;left:2mm">2</span>
+      <span class="pin" style="bottom:9mm;right:60mm">3</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Bouton désactivé (<code>disabled</code>) + infobulle (<code>title</code>) qui explique pourquoi.</div>
+      <div><b>2</b>Message d'avertissement qui énonce la règle métier.</div>
+      <div><b>3</b>État vide <b>actionnable</b> : le bouton mène à <code>#/categories</code>.</div>
+      <div><b>!</b>Même si le bouton est réactivé via les DevTools, <code>creerProduit()</code> refuse.</div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M7 — Catégories (utilisateur connecté)</b><span class="muted small">US06, RG08, RG09, RG14</span><span class="tag">#/categories</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/categories</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span>Produits</span><span class="on">Catégories</span></div>
+          <div class="mk-right"><span class="mk-av">AD</span><div class="mk-who"><b>Awa Diallo</b><small>Utilisateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div>
+        <div class="mk-body">
+          <div class="mk-head"><div><h5>Catégories</h5><small>3 catégories</small></div></div>
+          <div class="mk-split">
+            <table class="mk-tbl"><thead><tr><th>Libellé</th><th>Code</th><th class="r">Produits</th><th class="act">Actions</th></tr></thead><tbody>
+              <tr><td><span class="bdg b-info">Informatique</span></td><td style="font-family:Menlo;color:#64748B">informatique</td><td class="r">4</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr>
+              <tr><td><span class="bdg b-tel">Téléphonie</span></td><td style="font-family:Menlo;color:#64748B">telephonie</td><td class="r">3</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr>
+              <tr><td><span class="bdg b-bur">Bureautique</span></td><td style="font-family:Menlo;color:#64748B">bureautique</td><td class="r">3</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr>
+              <tr><td><span class="bdg" style="background:#F1F5F9">Accessoires</span></td><td style="font-family:Menlo;color:#64748B">accessoires</td><td class="r">0</td><td class="act"><span class="mk-ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mk-ib del"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span></td></tr>
+            </tbody></table>
+            <div class="mk-card" style="padding:3.5mm 4mm">
+              <h5 style="font-size:9.5pt">Nouvelle catégorie</h5><div class="sub" style="margin-bottom:2mm">Le code est généré automatiquement.</div>
+              <div class="mk-f"><label>Libellé <i>*</i></label><span class="mk-input val">Accessoires</span><div class="hint">Code : <code style="font-size:6.4pt">accessoires</code></div></div>
+              <div class="mk-f"><label>Description</label><span class="mk-input" style="height:9mm;align-items:flex-start">Optionnelle…</span></div>
+              <span class="mk-btn primary lg">Ajouter</span>
+            </div>
+          </div>
+        </div>
+        <div class="mk-toast err" style="left:5mm;right:auto;bottom:5mm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg> Impossible : 4 produits utilisent « Informatique ».</div>
+      </div>
+      <span class="pin" style="top:30mm;left:63mm">1</span>
+      <span class="pin" style="top:28mm;right:2mm">2</span>
+      <span class="pin" style="bottom:5.5mm;left:70mm">3</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Colonne « Produits » : nombre de produits liés (aide à comprendre RG08).</div>
+      <div><b>2</b>Formulaire latéral, aperçu du code généré (RG09). En modification, le code est en lecture seule.</div>
+      <div><b>3</b>Suppression refusée avec un message précis ; « Accessoires » (0 produit) peut être supprimée après confirmation.</div>
+      <div><b>!</b>Visiteur : même tableau, sans colonne « Actions » ni formulaire.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="fig">
+    <div class="fig-cap"><b>Écran M8 — Utilisateurs (administrateur)</b><span class="muted small">US10, RG05, RG06</span><span class="tag acc">#/utilisateurs</span></div>
+    <div class="mk">
+      <div class="mk-bar"><i></i><i></i><i></i><span class="mk-url">127.0.0.1:5500/#/utilisateurs</span></div>
+      <div class="mk-screen">
+        <div class="mk-nav"><div class="mk-logo">Gesti<b>Shop</b></div><div class="mk-links"><span>Produits</span><span>Catégories</span><span class="on">Utilisateurs</span></div>
+          <div class="mk-right"><span class="mk-av" style="background:#0F172A">AG</span><div class="mk-who"><b>Admin GestiShop</b><small>Administrateur</small></div><span class="mk-btn ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Déconnexion</span></div></div>
+        <div class="mk-body">
+          <div class="mk-head"><div><h5>Utilisateurs</h5><small>4 comptes · 2 administrateurs</small></div></div>
+          <div class="mk-split">
+            <table class="mk-tbl"><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th class="r">Créé le</th></tr></thead><tbody>
+              <tr><td><b>Admin GestiShop</b></td><td>admin@gestishop.sn</td><td><span class="bdg b-admin">admin</span></td><td class="r">01/12/2026</td></tr>
+              <tr><td><b>Awa Diallo</b></td><td>awa.diallo@group.sn</td><td><span class="bdg b-user">user</span></td><td class="r">07/12/2026</td></tr>
+              <tr><td><b>Moussa Traoré</b></td><td>moussa.t@msk.com</td><td><span class="bdg b-user">user</span></td><td class="r">07/12/2026</td></tr>
+              <tr><td><b>Ibrahima Koné</b></td><td>ibra.kone@home.com</td><td><span class="bdg b-admin">admin</span></td><td class="r">07/12/2026</td></tr>
+            </tbody></table>
+            <div class="mk-card" style="padding:3.5mm 4mm">
+              <h5 style="font-size:9.5pt">Nouveau compte</h5><div class="sub" style="margin-bottom:2mm">Réservé à l'administrateur.</div>
+              <div class="mk-row"><div class="mk-f"><label>Prénom <i>*</i></label><span class="mk-input val">Ibrahima</span></div><div class="mk-f"><label>Nom <i>*</i></label><span class="mk-input val">Koné</span></div></div>
+              <div class="mk-f"><label>Email <i>*</i></label><span class="mk-input val">ibra.kone@home.com</span></div>
+              <div class="mk-f"><label>Mot de passe provisoire <i>*</i></label><span class="mk-input val">••••••••••</span></div>
+              <div class="mk-f"><label>Rôle <i>*</i></label><span class="mk-input focus" style="justify-content:space-between">Administrateur <span>▾</span></span></div>
+              <span class="mk-btn primary lg">Créer le compte</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="pin" style="top:32mm;left:72mm">1</span>
+      <span class="pin" style="top:83mm;right:2mm">2</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b>Badges de rôle contrastés : on repère les administrateurs d'un coup d'œil.</div>
+      <div><b>2</b>Champ <b>Rôle</b> présent <b>uniquement</b> ici ; <code>inscrire()</code> revérifie que la session est admin (RG05).</div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-cap"><b>Composant — Confirmation de suppression</b><span class="muted small">RG14</span><span class="tag red">action destructrice</span></div>
+    <div class="mk"><div class="mk-screen" style="height:46mm">
+      <div class="mk-overlay"><div class="mk-modal" style="width:92mm">
+        <div class="bd" style="padding:4mm 4.5mm 3mm;display:flex;gap:3mm">
+          <div style="flex:none;width:9mm;height:9mm;border-radius:50%;background:#FEE2E2;color:#DC2626;display:grid;place-items:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div>
+          <div><b style="font-size:9.5pt;color:#0F172A">Supprimer « Clé USB 64 Go » ?</b><div class="muted" style="margin-top:1mm">Cette action est définitive. Le produit sera retiré du catalogue pour tous les utilisateurs.</div></div>
+        </div>
+        <div class="ft"><span class="mk-btn ghost">Annuler</span><span class="mk-btn danger">Supprimer</span></div>
+      </div></div>
+    </div></div>
+    <p class="small muted" style="margin-top:2mm">Le titre nomme l'élément concerné ; le bouton de confirmation reprend le verbe de l'action (« Supprimer » plutôt que « OK »). Un simple <code>confirm()</code> est accepté pour le socle ; la modale <code>&lt;dialog&gt;</code> est valorisée.</p>
+  </div>
+</section>
+
+<!-- ======================= 6. ARCHITECTURE ======================= -->
+<section class="chapter">
+  <h2><span class="num">6</span>Architecture technique</h2>
+  <p>L'application est une <b>SPA</b> (<i>Single Page Application</i>) : une seule page HTML, dont le contenu de <code>&lt;main id="app"&gt;</code> est régénéré par JavaScript selon la route (<code>location.hash</code>). Le code est découpé en <b>trois couches</b> qui ne se mélangent pas.</p>
+  <div class="grid3" style="margin:3mm 0">
+    <div class="card"><h4><span class="tag">services/</span></h4><b>La logique métier.</b> Lit et écrit les données, applique les règles de gestion, lève des erreurs. <b>N'accède jamais au DOM.</b></div>
+    <div class="card"><h4><span class="tag blue">ui/</span></h4><b>L'affichage.</b> Génère le HTML, écoute les événements, appelle les services et affiche le résultat. <b>N'accède jamais au localStorage.</b></div>
+    <div class="card"><h4><span class="tag acc">utils/</span></h4><b>Les outils.</b> Fonctions pures et réutilisables : identifiants, échappement HTML, formatage, validation.</div>
+  </div>
+  <div class="code short tree"><div class="lbl"><span>Arborescence attendue</span><b>STRUCTURE</b></div><pre>tp-gestishop/
+├── index.html                ← une seule page (SPA), routage par #hash
+├── css/
+│   └── style.css             ← design system (variables CSS, composants)
+└── js/
+    ├── main.js               ← point d'entrée : init + routeur + gardes
+    ├── data.js               ← FOURNI : jeu de données du fil rouge
+    ├── services/             ← logique métier, AUCUN accès au DOM
+    │   ├── storage.js        ← FOURNI : lire / écrire en JSON
+    │   ├── seed.js           ← FOURNI : initialisation au 1er lancement
+    │   ├── auth.js           ← inscription, connexion, session, rôles
+    │   ├── categories.js     ← CRUD catégories + règles de gestion
+    │   └── produits.js       ← CRUD produits + règles de gestion
+    ├── ui/                   ← affichage et événements, AUCUN localStorage
+    │   ├── navbar.js
+    │   ├── authView.js       ← écrans Connexion / Inscription
+    │   ├── produitsView.js
+    │   ├── categoriesView.js
+    │   └── usersView.js      ← écran réservé à l'administrateur
+    └── utils/
+        ├── helpers.js        ← nextId, escapeHtml, el, formatPrix, toast
+        └── validators.js     ← validation des formulaires</pre></div>
+  <div class="code short"><div class="lbl"><span>index.html</span><b>FOURNI</b></div><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;GestiShop — Gestion du catalogue&lt;/title&gt;
+  &lt;link rel="stylesheet" href="css/style.css" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header class="nav"&gt;
+    &lt;a class="nav__logo" href="#/produits"&gt;Gesti&lt;strong&gt;Shop&lt;/strong&gt;&lt;/a&gt;
+    &lt;nav id="nav-liens" aria-label="Navigation principale"&gt;&lt;/nav&gt;
+    &lt;div id="nav-compte" class="nav__compte"&gt;&lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;main id="app" class="conteneur"&gt;&lt;/main&gt;   &lt;!-- les écrans sont injectés ici --&gt;
+
+  &lt;div id="toasts" class="toasts" aria-live="polite"&gt;&lt;/div&gt;
+  &lt;dialog id="modale" class="modale"&gt;&lt;/dialog&gt;
+
+  &lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+  <div class="box info"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Pourquoi vérifier les droits à deux endroits ?</h4>
+    L'interface <b>cache</b> ce qui est interdit (bonne UX), mais l'interface se contourne facilement (DevTools, console). Les services <b>refusent</b> donc aussi l'action (<code>exigerConnexion()</code>, <code>estAdmin()</code>). C'est le principe de <b>défense en profondeur</b> : en entreprise, ce second contrôle est fait par le serveur.</div>
+</section>
+
+<!-- ======================= 7. ÉTAPES ======================= -->
+<section class="chapter">
+  <h2><span class="num">7</span>Travail demandé — étapes guidées</h2>
+  <p>Avancez <b>dans l'ordre</b> : chaque étape s'appuie sur la précédente et se termine par un critère de validation que vous pouvez vérifier vous-même. Les lignes marquées <code>// TODO</code> sont à compléter.</p>
+
+  <div class="step"><div class="k">Étape 1 · ≈ 30 min</div><h3>Mise en place et persistance</h3><div class="meta-s"><span class="tag">Modules</span><span class="tag">JSON</span><span class="tag">localStorage</span><span class="tag">Spread</span></div></div>
+  <ul class="check">
+    <li>Créez l'arborescence du §6, copiez <code>data.js</code> du chapitre 2 dans <code>js/</code>, puis <code>index.html</code>, <code>storage.js</code> et <code>seed.js</code>.</li>
+    <li>Dans <code>main.js</code>, importez et appelez <code>initialiserDonnees()</code>.</li>
+    <li>Expliquez en commentaire, dans <code>seed.js</code>, ce que fait <code>[...new Set(produits.map(({ categorie }) =&gt; categorie))]</code>.</li>
+  </ul>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4>Dans <i>Application › Local Storage</i>, les clés <code>gs_users</code>, <code>gs_categories</code> (3 éléments) et <code>gs_produits</code> (10 éléments) apparaissent. Après un rechargement, elles ne sont pas dupliquées.</div>
+
+  <div class="step"><div class="k">Étape 2 · ≈ 30 min</div><h3>Les utilitaires</h3><div class="meta-s"><span class="tag">Spread</span><span class="tag">Rest</span><span class="tag">Destructuring</span></div></div>
+  <ul class="check">
+    <li>Écrivez <code>utils/helpers.js</code> ci-dessous et <b>testez chaque fonction dans la console</b>.</li>
+    <li>Complétez <code>validerProduit()</code> dans <code>utils/validators.js</code> sur le modèle de <code>validerInscription()</code> (RG13).</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/utils/helpers.js</span><b>À ÉCRIRE</b></div><pre><span class="t-com">// js/utils/helpers.js</span>
+<span class="t-com">// Prochain identifiant : SPREAD des ids dans Math.max</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> nextId = (liste) =&gt; Math.<span class="t-fn">max</span>(<span class="t-num">0</span>, ...liste.<span class="t-fn">map</span>(({ id }) =&gt; id)) + <span class="t-num">1</span>;
+
+<span class="t-com">// "Téléphonie mobile" -&gt; "telephonie_mobile"</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> slugify = (texte) =&gt;
+  texte.<span class="t-fn">normalize</span>(<span class="t-str">"NFD"</span>).<span class="t-fn">replace</span>(<span class="t-str">/[̀-ͯ]/g</span>, <span class="t-str">""</span>)
+    .<span class="t-fn">trim</span>().<span class="t-fn">toLowerCase</span>().<span class="t-fn">replace</span>(<span class="t-str">/[^a-z0-9]+/g</span>, <span class="t-str">"_"</span>).<span class="t-fn">replace</span>(<span class="t-str">/^_|_$/g</span>, <span class="t-str">""</span>);
+
+<span class="t-com">// Toute donnée saisie par un utilisateur est échappée avant innerHTML (anti-XSS)</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> escapeHtml = (texte) =&gt;
+  <span class="t-fn">String</span>(texte)
+    .<span class="t-fn">replaceAll</span>(<span class="t-str">"&amp;"</span>, <span class="t-str">"&amp;amp;"</span>).<span class="t-fn">replaceAll</span>(<span class="t-str">"&lt;"</span>, <span class="t-str">"&amp;lt;"</span>).<span class="t-fn">replaceAll</span>(<span class="t-str">"&gt;"</span>, <span class="t-str">"&amp;gt;"</span>)
+    .<span class="t-fn">replaceAll</span>(<span class="t-str">'"'</span>, <span class="t-str">"&amp;quot;"</span>).<span class="t-fn">replaceAll</span>(<span class="t-str">"'"</span>, <span class="t-str">"&amp;#39;"</span>);
+
+<span class="t-com">// Création d'élément : REST pour un nombre variable d'enfants</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> el = (tag, attributs = {}, ...enfants) =&gt; {
+  <span class="t-kw">const</span> noeud = document.<span class="t-fn">createElement</span>(tag);
+  Object.<span class="t-fn">entries</span>(attributs).<span class="t-fn">forEach</span>(([cle, valeur]) =&gt; noeud.<span class="t-fn">setAttribute</span>(cle, valeur));
+  noeud.<span class="t-fn">append</span>(...enfants);                        <span class="t-com">// SPREAD</span>
+  <span class="t-kw">return</span> noeud;
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> formatPrix = (montant) =&gt; `${<span class="t-kw">new</span> Intl.<span class="t-fn">NumberFormat</span>(<span class="t-str">"fr-FR"</span>).<span class="t-fn">format</span>(montant)} FCFA`;
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> toast = (message, type = <span class="t-str">"succes"</span>) =&gt; {
+  <span class="t-kw">const</span> notif = <span class="t-fn">el</span>(<span class="t-str">"div"</span>, { class: `toast toast--${type}`, role: <span class="t-str">"status"</span> }, message);
+  document.<span class="t-fn">querySelector</span>(<span class="t-str">"#toasts"</span>).<span class="t-fn">append</span>(notif);
+  <span class="t-fn">setTimeout</span>(() =&gt; notif.<span class="t-fn">remove</span>(), <span class="t-num">3000</span>);
+};</pre></div>
+  <div class="code short"><div class="lbl"><span>js/utils/validators.js</span><b>À COMPLÉTER</b></div><pre><span class="t-com">// js/utils/validators.js</span>
+<span class="t-kw">const</span> REGLE_EMAIL = <span class="t-str">/^[^\s@]+@[^\s@]+\.[^\s@]+$/</span>;
+<span class="t-kw">const</span> REGLE_MDP = <span class="t-str">/^(?=.*[A-Z])(?=.*\d).{8,}$/</span>;     <span class="t-com">// 8 car. min, 1 majuscule, 1 chiffre</span>
+
+<span class="t-com">// Retourne un objet { champ: message } — objet vide = formulaire valide</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> validerInscription = ({ prenom, nom, email, motDePasse, confirmation }) =&gt; {
+  <span class="t-kw">const</span> erreurs = {};
+  <span class="t-kw">if</span> (prenom.<span class="t-fn">trim</span>().length &lt; <span class="t-num">2</span>) erreurs.prenom = <span class="t-str">"Au moins 2 caractères."</span>;
+  <span class="t-kw">if</span> (nom.<span class="t-fn">trim</span>().length &lt; <span class="t-num">2</span>) erreurs.nom = <span class="t-str">"Au moins 2 caractères."</span>;
+  <span class="t-kw">if</span> (!REGLE_EMAIL.<span class="t-fn">test</span>(email.<span class="t-fn">trim</span>())) erreurs.email = <span class="t-str">"Adresse email invalide."</span>;
+  <span class="t-kw">if</span> (!REGLE_MDP.<span class="t-fn">test</span>(motDePasse)) erreurs.motDePasse = <span class="t-str">"8 caractères min., 1 majuscule, 1 chiffre."</span>;
+  <span class="t-kw">if</span> (motDePasse !== confirmation) erreurs.confirmation = <span class="t-str">"Les mots de passe ne correspondent pas."</span>;
+  <span class="t-kw">return</span> erreurs;
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> validerProduit = ({ nom, categorie, prix, stock, note }) =&gt; {
+  <span class="t-com todo">// TODO : nom ≥ 2 caractères, catégorie obligatoire,</span>
+  <span class="t-com">//        prix entier &gt; 0, stock entier ≥ 0, note entre 0 et 5</span>
+};</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4><code>nextId([])</code> vaut <code>1</code> ; <code>slugify("Téléphonie mobile")</code> vaut <code>"telephonie_mobile"</code> ; <code>validerProduit({ nom: "A", categorie: "", prix: 0, stock: -1, note: 9 })</code> renvoie 5 erreurs.</div>
+
+  <div class="step"><div class="k">Étape 3 · ≈ 45 min</div><h3>Le service d'authentification</h3><div class="meta-s"><span class="tag">Rest</span><span class="tag">Spread</span><span class="tag">Chaînage optionnel</span></div></div>
+  <ul class="check">
+    <li>Recopiez <code>services/auth.js</code> et <b>complétez <code>connecter()</code></b> en suivant les 4 TODO.</li>
+    <li>Testez dans la console : inscription d'un compte, tentative d'inscription en <code>admin</code> sans être admin, connexion, déconnexion.</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/services/auth.js</span><b>À COMPLÉTER</b></div><pre><span class="t-com">// js/services/auth.js</span>
+<span class="t-kw">import</span> { KEYS, lire, ecrire, supprimer } <span class="t-kw">from</span> <span class="t-str">"./storage.js"</span>;
+<span class="t-kw">import</span> { nextId } <span class="t-kw">from</span> <span class="t-str">"../utils/helpers.js"</span>;
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> getSession = () =&gt; <span class="t-fn">lire</span>(KEYS.SESSION, <span class="t-kw">null</span>);
+<span class="t-kw">export</span> <span class="t-kw">const</span> estConnecte = () =&gt; <span class="t-fn">getSession</span>() !== <span class="t-kw">null</span>;
+<span class="t-kw">export</span> <span class="t-kw">const</span> estAdmin = () =&gt; <span class="t-fn">getSession</span>()?.role === <span class="t-str">"admin"</span>;
+
+<span class="t-com">// Garde côté service : même si un bouton est affiché par erreur, l'action est refusée</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> exigerConnexion = () =&gt; {
+  <span class="t-kw">if</span> (!<span class="t-fn">estConnecte</span>()) <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"Action réservée aux utilisateurs connectés."</span>);
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> inscrire = ({ prenom, nom, email, motDePasse, role = <span class="t-str">"user"</span> }) =&gt; {
+  <span class="t-kw">const</span> users = <span class="t-fn">lire</span>(KEYS.USERS);
+  <span class="t-kw">const</span> emailNormalise = email.<span class="t-fn">trim</span>().<span class="t-fn">toLowerCase</span>();
+  <span class="t-kw">if</span> (users.<span class="t-fn">some</span>((u) =&gt; u.email === emailNormalise)) {
+    <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"Un compte existe déjà avec cet email."</span>);        <span class="t-com">// RG02</span>
+  }
+  <span class="t-com">// RG04 + RG05 : le rôle admin n'est accordé QUE si un admin est connecté</span>
+  <span class="t-kw">const</span> roleFinal = role === <span class="t-str">"admin"</span> &amp;&amp; <span class="t-fn">estAdmin</span>() ? <span class="t-str">"admin"</span> : <span class="t-str">"user"</span>;
+
+  <span class="t-kw">const</span> utilisateur = {
+    id: <span class="t-fn">nextId</span>(users),
+    prenom: prenom.<span class="t-fn">trim</span>(),
+    nom: nom.<span class="t-fn">trim</span>(),
+    email: emailNormalise,
+    motDePasse,                    <span class="t-com">// en clair : simulation pédagogique uniquement !</span>
+    role: roleFinal,
+    creeLe: <span class="t-kw">new</span> <span class="t-fn">Date</span>().<span class="t-fn">toISOString</span>(),
+  };
+  <span class="t-fn">ecrire</span>(KEYS.USERS, [...users, utilisateur]);                       <span class="t-com">// SPREAD</span>
+  <span class="t-kw">return</span> utilisateur;
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> connecter = (email, motDePasse) =&gt; {
+  <span class="t-com todo">// TODO 1 : retrouver l'utilisateur (email normalisé ET mot de passe identiques)</span>
+  <span class="t-com todo">// TODO 2 : introuvable =&gt; throw new Error("Email ou mot de passe incorrect.")</span>
+  <span class="t-com todo">// TODO 3 : retirer le mot de passe grâce au REST :</span>
+  <span class="t-com">//          const { motDePasse: _mdp, ...session } = utilisateur;</span>
+  <span class="t-com todo">// TODO 4 : enregistrer la session (KEYS.SESSION) puis la retourner</span>
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> deconnecter = () =&gt; <span class="t-fn">supprimer</span>(KEYS.SESSION);</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4><code>inscrire({ …, role: "admin" })</code> sans session admin crée un compte <code>user</code>. Après <code>connecter()</code>, la clé <code>gs_session</code> existe et <b>ne contient pas</b> <code>motDePasse</code>.</div>
+
+  <div class="step"><div class="k">Étape 4 · ≈ 45 min</div><h3>Écrans Inscription et Connexion (M2, M3)</h3><div class="meta-s"><span class="tag">DOM</span><span class="tag">Formulaires</span><span class="tag">Destructuring</span><span class="tag">Rest</span></div></div>
+  <ul class="check">
+    <li>Dans <code>ui/authView.js</code>, exportez <code>afficherInscription(conteneur)</code> et <code>afficherConnexion(conteneur)</code> : elles injectent le HTML des maquettes M2/M3 puis branchent le formulaire.</li>
+    <li>Chaque champ a un attribut <code>name</code> identique à la propriété attendue (<code>prenom</code>, <code>email</code>, <code>motDePasse</code>…) et un paragraphe <code>&lt;p data-erreur="nomDuChamp"&gt;</code>.</li>
+    <li>Écrivez la connexion sur le même modèle : message d'erreur <b>générique</b> en cas d'échec.</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/ui/authView.js — extrait</span><b>EXEMPLE</b></div><pre><span class="t-com">// js/ui/authView.js (extrait) — branchement du formulaire d'inscription</span>
+<span class="t-kw">import</span> { inscrire, connecter } <span class="t-kw">from</span> <span class="t-str">"../services/auth.js"</span>;
+<span class="t-kw">import</span> { validerInscription } <span class="t-kw">from</span> <span class="t-str">"../utils/validators.js"</span>;
+<span class="t-kw">import</span> { toast } <span class="t-kw">from</span> <span class="t-str">"../utils/helpers.js"</span>;
+
+<span class="t-kw">const</span> afficherErreurs = (form, erreurs) =&gt; {
+  form.<span class="t-fn">querySelectorAll</span>(<span class="t-str">"[data-erreur]"</span>).<span class="t-fn">forEach</span>((p) =&gt; (p.textContent = <span class="t-str">""</span>));
+  Object.<span class="t-fn">entries</span>(erreurs).<span class="t-fn">forEach</span>(([champ, message]) =&gt; {
+    form.<span class="t-fn">querySelector</span>(`[data-erreur=<span class="t-str">"${champ}"</span>]`).textContent = message;
+  });
+};
+
+<span class="t-kw">const</span> brancherInscription = (form) =&gt; {
+  form.<span class="t-fn">addEventListener</span>(<span class="t-str">"submit"</span>, (event) =&gt; {
+    event.<span class="t-fn">preventDefault</span>();
+    <span class="t-kw">const</span> donnees = Object.<span class="t-fn">fromEntries</span>(<span class="t-kw">new</span> <span class="t-fn">FormData</span>(form));
+    <span class="t-kw">const</span> { confirmation, ...compte } = donnees;        <span class="t-com">// REST : on écarte la confirmation</span>
+
+    <span class="t-kw">const</span> erreurs = <span class="t-fn">validerInscription</span>(donnees);
+    <span class="t-fn">afficherErreurs</span>(form, erreurs);
+    <span class="t-kw">if</span> (Object.<span class="t-fn">keys</span>(erreurs).length &gt; <span class="t-num">0</span>) <span class="t-kw">return</span>;
+
+    <span class="t-kw">try</span> {
+      <span class="t-fn">inscrire</span>(compte);                                  <span class="t-com">// rôle forcé à "user" côté service</span>
+      <span class="t-fn">connecter</span>(compte.email, compte.motDePasse);        <span class="t-com">// connexion automatique (UX)</span>
+      <span class="t-fn">toast</span>(`Bienvenue ${compte.prenom} !`);
+      location.hash = <span class="t-str">"#/produits"</span>;
+    } <span class="t-kw">catch</span> ({ message }) {                              <span class="t-com">// DESTRUCTURING de l'erreur</span>
+      <span class="t-fn">afficherErreurs</span>(form, { email: message });
+    }
+  });
+};</pre></div>
+
+  <div class="step"><div class="k">Étape 5 · ≈ 45 min</div><h3>Navigation par rôle et routage</h3><div class="meta-s"><span class="tag">DOM</span><span class="tag">Événements</span><span class="tag">Modules</span><span class="tag">Destructuring</span></div></div>
+  <ul class="check">
+    <li>Écrivez <code>ui/navbar.js</code> et <code>main.js</code>. Créez des fonctions d'écran provisoires (<code>conteneur.innerHTML = "&lt;h1&gt;Catégories&lt;/h1&gt;"</code>) pour pouvoir tester la navigation tout de suite.</li>
+    <li>Vérifiez les gardes : <code>#/utilisateurs</code> en tant que <code>user</code>, <code>#/connexion</code> une fois connecté.</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/ui/navbar.js</span><b>À ÉCRIRE</b></div><pre><span class="t-com">// js/ui/navbar.js</span>
+<span class="t-kw">import</span> { escapeHtml } <span class="t-kw">from</span> <span class="t-str">"../utils/helpers.js"</span>;
+
+<span class="t-kw">const</span> LIENS = [
+  { href: <span class="t-str">"#/produits"</span>, label: <span class="t-str">"Produits"</span>, roles: [<span class="t-str">"visiteur"</span>, <span class="t-str">"user"</span>, <span class="t-str">"admin"</span>] },
+  { href: <span class="t-str">"#/categories"</span>, label: <span class="t-str">"Catégories"</span>, roles: [<span class="t-str">"visiteur"</span>, <span class="t-str">"user"</span>, <span class="t-str">"admin"</span>] },
+  { href: <span class="t-str">"#/utilisateurs"</span>, label: <span class="t-str">"Utilisateurs"</span>, roles: [<span class="t-str">"admin"</span>] },
+];
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> renderNavbar = (session) =&gt; {
+  <span class="t-kw">const</span> role = session?.role ?? <span class="t-str">"visiteur"</span>;
+
+  document.<span class="t-fn">querySelector</span>(<span class="t-str">"#nav-liens"</span>).innerHTML = LIENS
+    .<span class="t-fn">filter</span>(({ roles }) =&gt; roles.<span class="t-fn">includes</span>(role))
+    .<span class="t-fn">map</span>(({ href, label }) =&gt; {
+      <span class="t-kw">const</span> actif = location.hash === href ? <span class="t-str">"nav__lien--actif"</span> : <span class="t-str">""</span>;
+      <span class="t-kw">return</span> `&lt;a class=<span class="t-str">"nav__lien ${actif}"</span> href=<span class="t-str">"${href}"</span>&gt;${label}&lt;/a&gt;`;
+    })
+    .<span class="t-fn">join</span>(<span class="t-str">""</span>);
+
+  document.<span class="t-fn">querySelector</span>(<span class="t-str">"#nav-compte"</span>).innerHTML = session
+    ? `&lt;span class=<span class="t-str">"avatar"</span>&gt;${<span class="t-fn">escapeHtml</span>(session.prenom[<span class="t-num">0</span>] + session.nom[<span class="t-num">0</span>])}&lt;/span&gt;
+       &lt;span&gt;${<span class="t-fn">escapeHtml</span>(session.prenom)} · ${role === <span class="t-str">"admin"</span> ? <span class="t-str">"Admin"</span> : <span class="t-str">"Utilisateur"</span>}&lt;/span&gt;
+       &lt;button class=<span class="t-str">"btn btn--ghost"</span> id=<span class="t-str">"btn-deconnexion"</span>&gt;Déconnexion&lt;/button&gt;`
+    : `&lt;a class=<span class="t-str">"btn btn--ghost"</span> href=<span class="t-str">"#/connexion"</span>&gt;Se connecter&lt;/a&gt;
+       &lt;a class=<span class="t-str">"btn btn--primary"</span> href=<span class="t-str">"#/inscription"</span>&gt;Créer un compte&lt;/a&gt;`;
+};</pre></div>
+  <div class="code"><div class="lbl"><span>js/main.js</span><b>À ÉCRIRE</b></div><pre><span class="t-com">// js/main.js — point d'entrée</span>
+<span class="t-kw">import</span> { initialiserDonnees } <span class="t-kw">from</span> <span class="t-str">"./services/seed.js"</span>;
+<span class="t-kw">import</span> { getSession, deconnecter } <span class="t-kw">from</span> <span class="t-str">"./services/auth.js"</span>;
+<span class="t-kw">import</span> { renderNavbar } <span class="t-kw">from</span> <span class="t-str">"./ui/navbar.js"</span>;
+<span class="t-kw">import</span> { afficherProduits } <span class="t-kw">from</span> <span class="t-str">"./ui/produitsView.js"</span>;
+<span class="t-kw">import</span> { afficherCategories } <span class="t-kw">from</span> <span class="t-str">"./ui/categoriesView.js"</span>;
+<span class="t-kw">import</span> { afficherConnexion, afficherInscription } <span class="t-kw">from</span> <span class="t-str">"./ui/authView.js"</span>;
+<span class="t-kw">import</span> { afficherUtilisateurs } <span class="t-kw">from</span> <span class="t-str">"./ui/usersView.js"</span>;
+
+<span class="t-kw">const</span> routes = {
+  <span class="t-str">"#/produits"</span>: afficherProduits,
+  <span class="t-str">"#/categories"</span>: afficherCategories,
+  <span class="t-str">"#/connexion"</span>: afficherConnexion,
+  <span class="t-str">"#/inscription"</span>: afficherInscription,
+  <span class="t-str">"#/utilisateurs"</span>: afficherUtilisateurs,
+};
+
+<span class="t-kw">const</span> naviguer = () =&gt; {
+  <span class="t-kw">const</span> session = <span class="t-fn">getSession</span>();
+  <span class="t-kw">const</span> hash = routes[location.hash] ? location.hash : <span class="t-str">"#/produits"</span>;
+
+  <span class="t-com">// Gardes de navigation (RG06, RG10)</span>
+  <span class="t-kw">if</span> (hash === <span class="t-str">"#/utilisateurs"</span> &amp;&amp; session?.role !== <span class="t-str">"admin"</span>) {
+    location.hash = <span class="t-str">"#/produits"</span>;
+    <span class="t-kw">return</span>;
+  }
+  <span class="t-kw">if</span> (session &amp;&amp; [<span class="t-str">"#/connexion"</span>, <span class="t-str">"#/inscription"</span>].<span class="t-fn">includes</span>(hash)) {
+    location.hash = <span class="t-str">"#/produits"</span>;
+    <span class="t-kw">return</span>;
+  }
+  <span class="t-fn">renderNavbar</span>(session);
+  routes[hash](document.<span class="t-fn">querySelector</span>(<span class="t-str">"#app"</span>), session);
+};
+
+<span class="t-com">// Délégation : le bouton Déconnexion est recréé à chaque rendu de la navbar</span>
+document.<span class="t-fn">querySelector</span>(<span class="t-str">"#nav-compte"</span>).<span class="t-fn">addEventListener</span>(<span class="t-str">"click"</span>, ({ target }) =&gt; {
+  <span class="t-kw">if</span> (target.id !== <span class="t-str">"btn-deconnexion"</span>) <span class="t-kw">return</span>;
+  <span class="t-fn">deconnecter</span>();
+  location.hash = <span class="t-str">"#/produits"</span>;
+  <span class="t-fn">naviguer</span>();                     <span class="t-com">// si le hash n'a pas changé, on force le rendu</span>
+});
+
+window.<span class="t-fn">addEventListener</span>(<span class="t-str">"hashchange"</span>, naviguer);
+<span class="t-fn">initialiserDonnees</span>();
+<span class="t-fn">naviguer</span>();</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4>Les 3 variantes de la barre du §3.2 s'affichent selon le compte ; le lien actif est mis en évidence ; « Déconnexion » ramène au catalogue en lecture seule ; un rechargement de page conserve la session.</div>
+
+  <div class="step"><div class="k">Étape 6 · ≈ 1 h</div><h3>CRUD des catégories (M7)</h3><div class="meta-s"><span class="tag">Spread</span><span class="tag">Destructuring</span><span class="tag">DOM</span></div></div>
+  <ul class="check">
+    <li>Complétez <code>modifierCategorie()</code> et <code>supprimerCategorie()</code> (RG08, RG09).</li>
+    <li>Écrivez <code>ui/categoriesView.js</code> : tableau avec colonne « Produits » (<code>compterProduits</code>), formulaire latéral (création / modification), suppression confirmée.</li>
+    <li>Visiteur : tableau seul, sans formulaire ni colonne « Actions ».</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/services/categories.js</span><b>À COMPLÉTER</b></div><pre><span class="t-com">// js/services/categories.js</span>
+<span class="t-kw">import</span> { KEYS, lire, ecrire } <span class="t-kw">from</span> <span class="t-str">"./storage.js"</span>;
+<span class="t-kw">import</span> { exigerConnexion } <span class="t-kw">from</span> <span class="t-str">"./auth.js"</span>;
+<span class="t-kw">import</span> { nextId, slugify } <span class="t-kw">from</span> <span class="t-str">"../utils/helpers.js"</span>;
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> listerCategories = () =&gt; <span class="t-fn">lire</span>(KEYS.CATEGORIES);
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> compterProduits = (code) =&gt;
+  <span class="t-fn">lire</span>(KEYS.PRODUITS).<span class="t-fn">filter</span>(({ categorie }) =&gt; categorie === code).length;
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> creerCategorie = ({ libelle, description = <span class="t-str">""</span> }) =&gt; {
+  <span class="t-fn">exigerConnexion</span>();
+  <span class="t-kw">const</span> categories = <span class="t-fn">listerCategories</span>();
+  <span class="t-kw">const</span> code = <span class="t-fn">slugify</span>(libelle);
+  <span class="t-kw">if</span> (!code) <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"Le libellé est obligatoire."</span>);
+  <span class="t-kw">if</span> (categories.<span class="t-fn">some</span>((c) =&gt; c.code === code)) <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"Cette catégorie existe déjà."</span>);
+
+  <span class="t-kw">const</span> categorie = { id: <span class="t-fn">nextId</span>(categories), code, libelle: libelle.<span class="t-fn">trim</span>(), description };
+  <span class="t-fn">ecrire</span>(KEYS.CATEGORIES, [...categories, categorie]);
+  <span class="t-kw">return</span> categorie;
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> modifierCategorie = (id, { libelle, description }) =&gt; {
+  <span class="t-com todo">// TODO : exigerConnexion(), puis map + SPREAD : { ...c, libelle, description }</span>
+  <span class="t-com">// Attention : le code ne change JAMAIS (les produits y font référence) — RG09</span>
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> supprimerCategorie = (id) =&gt; {
+  <span class="t-com todo">// TODO : retrouver la catégorie, refuser si compterProduits(code) &gt; 0 — RG08</span>
+  <span class="t-com">//        sinon filter() puis ecrire()</span>
+};</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4>Créer « Accessoires » ajoute le code <code>accessoires</code> ; recréer « accessoires » est refusé ; supprimer « Informatique » est refusé avec le nombre de produits ; renommer une catégorie ne casse aucun produit.</div>
+
+  <div class="step"><div class="k">Étape 7 · ≈ 1 h 30</div><h3>CRUD des produits (M4, M5, M6)</h3><div class="meta-s"><span class="tag">Spread</span><span class="tag">Destructuring</span><span class="tag">Délégation d'événements</span><span class="tag">&lt;dialog&gt;</span></div></div>
+  <ul class="check">
+    <li>Complétez <code>supprimerProduit()</code>. Écrivez <code>ui/produitsView.js</code> : tableau, recherche (<code>input</code>), filtre par catégorie, modale création / modification, suppression confirmée.</li>
+    <li>Le <code>&lt;select&gt;</code> des catégories est généré à partir de <code>listerCategories()</code> (RG12) ; le badge affiche le <b>libellé</b>, pas le code.</li>
+    <li>Gérez l'état « aucune catégorie » (M6, RG11) : bouton désactivé, message, lien vers <code>#/categories</code>.</li>
+  </ul>
+  <div class="code"><div class="lbl"><span>js/services/produits.js</span><b>À COMPLÉTER</b></div><pre><span class="t-com">// js/services/produits.js</span>
+<span class="t-kw">import</span> { KEYS, lire, ecrire } <span class="t-kw">from</span> <span class="t-str">"./storage.js"</span>;
+<span class="t-kw">import</span> { exigerConnexion } <span class="t-kw">from</span> <span class="t-str">"./auth.js"</span>;
+<span class="t-kw">import</span> { listerCategories } <span class="t-kw">from</span> <span class="t-str">"./categories.js"</span>;
+<span class="t-kw">import</span> { nextId } <span class="t-kw">from</span> <span class="t-str">"../utils/helpers.js"</span>;
+
+<span class="t-com">// Paramètre DESTRUCTURÉ avec valeurs par défaut</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> listerProduits = ({ recherche = <span class="t-str">""</span>, categorie = <span class="t-str">""</span> } = {}) =&gt;
+  <span class="t-fn">lire</span>(KEYS.PRODUITS).<span class="t-fn">filter</span>(({ nom, categorie: cat }) =&gt;
+    nom.<span class="t-fn">toLowerCase</span>().<span class="t-fn">includes</span>(recherche.<span class="t-fn">toLowerCase</span>()) &amp;&amp;
+    (categorie === <span class="t-str">""</span> || cat === categorie));
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> creerProduit = (donnees) =&gt; {
+  <span class="t-fn">exigerConnexion</span>();
+  <span class="t-kw">const</span> categories = <span class="t-fn">listerCategories</span>();
+  <span class="t-kw">if</span> (categories.length === <span class="t-num">0</span>) {
+    <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"Impossible : créez d'abord au moins une catégorie."</span>);   <span class="t-com">// RG11</span>
+  }
+  <span class="t-kw">if</span> (!categories.<span class="t-fn">some</span>(({ code }) =&gt; code === donnees.categorie)) {
+    <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-fn">Error</span>(<span class="t-str">"La catégorie choisie n'existe pas."</span>);                    <span class="t-com">// RG12</span>
+  }
+  <span class="t-kw">const</span> produits = <span class="t-fn">lire</span>(KEYS.PRODUITS);
+  <span class="t-kw">const</span> produit = { id: <span class="t-fn">nextId</span>(produits), ...donnees };                      <span class="t-com">// SPREAD</span>
+  <span class="t-fn">ecrire</span>(KEYS.PRODUITS, [...produits, produit]);
+  <span class="t-kw">return</span> produit;
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> modifierProduit = (id, modifications) =&gt; {
+  <span class="t-fn">exigerConnexion</span>();
+  <span class="t-kw">const</span> produits = <span class="t-fn">lire</span>(KEYS.PRODUITS).<span class="t-fn">map</span>((p) =&gt;
+    p.id === id ? { ...p, ...modifications, id } : p);                      <span class="t-com">// id protégé</span>
+  <span class="t-fn">ecrire</span>(KEYS.PRODUITS, produits);
+};
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> supprimerProduit = (id) =&gt; {
+  <span class="t-com todo">// TODO : exigerConnexion() puis filter() + ecrire()</span>
+};</pre></div>
+  <div class="code"><div class="lbl"><span>js/ui/produitsView.js — extrait</span><b>EXEMPLE</b></div><pre><span class="t-com">// js/ui/produitsView.js (extrait)</span>
+<span class="t-com">// Paramètre DESTRUCTURÉ : on ne prend que ce dont on a besoin</span>
+<span class="t-kw">const</span> ligneProduit = ({ id, nom, categorie, prix, stock, note }, peutModifier) =&gt; `
+  &lt;tr&gt;
+    &lt;td&gt;${<span class="t-fn">escapeHtml</span>(nom)}&lt;/td&gt;
+    &lt;td&gt;&lt;span class=<span class="t-str">"badge"</span>&gt;${<span class="t-fn">escapeHtml</span>(<span class="t-fn">libelleDe</span>(categorie))}&lt;/span&gt;&lt;/td&gt;
+    &lt;td class=<span class="t-str">"num"</span>&gt;${<span class="t-fn">formatPrix</span>(prix)}&lt;/td&gt;
+    &lt;td class=<span class="t-str">"num"</span>&gt;${stock === <span class="t-num">0</span> ? <span class="t-str">'&lt;span class="badge badge--danger"&gt;Rupture&lt;/span&gt;'</span> : stock}&lt;/td&gt;
+    &lt;td class=<span class="t-str">"num"</span>&gt;★ ${note.<span class="t-fn">toFixed</span>(<span class="t-num">1</span>)}&lt;/td&gt;
+    ${peutModifier ? `&lt;td class=<span class="t-str">"actions"</span>&gt;
+      &lt;button class=<span class="t-str">"btn-icone"</span> data-action=<span class="t-str">"modifier"</span> data-id=<span class="t-str">"${id}"</span>&gt;Modifier&lt;/button&gt;
+      &lt;button class=<span class="t-str">"btn-icone btn-icone--danger"</span> data-action=<span class="t-str">"supprimer"</span> data-id=<span class="t-str">"${id}"</span>&gt;Supprimer&lt;/button&gt;
+    &lt;/td&gt;` : <span class="t-str">""</span>}
+  &lt;/tr&gt;`;
+
+<span class="t-kw">export</span> <span class="t-kw">const</span> afficherProduits = (conteneur, session) =&gt; {
+  <span class="t-kw">const</span> peutModifier = <span class="t-fn">Boolean</span>(session);                 <span class="t-com">// RG07 : visiteur = lecture seule</span>
+  <span class="t-kw">const</span> aucuneCategorie = <span class="t-fn">listerCategories</span>().length === <span class="t-num">0</span>;
+  conteneur.innerHTML = <span class="t-fn">gabaritPage</span>({ peutModifier, aucuneCategorie });
+
+  <span class="t-kw">const</span> tbody = conteneur.<span class="t-fn">querySelector</span>(<span class="t-str">"tbody"</span>);
+  tbody.innerHTML = <span class="t-fn">listerProduits</span>().<span class="t-fn">map</span>((p) =&gt; <span class="t-fn">ligneProduit</span>(p, peutModifier)).<span class="t-fn">join</span>(<span class="t-str">""</span>);
+
+  <span class="t-com">// Délégation d'événements : UN seul écouteur pour toutes les lignes</span>
+  tbody.<span class="t-fn">addEventListener</span>(<span class="t-str">"click"</span>, ({ target }) =&gt; {
+    <span class="t-kw">const</span> bouton = target.<span class="t-fn">closest</span>(<span class="t-str">"button[data-action]"</span>);
+    <span class="t-kw">if</span> (!bouton) <span class="t-kw">return</span>;
+    <span class="t-kw">const</span> { action, id } = bouton.dataset;               <span class="t-com">// DESTRUCTURING du dataset</span>
+    <span class="t-kw">if</span> (action === <span class="t-str">"modifier"</span>) <span class="t-fn">ouvrirFormulaire</span>(<span class="t-fn">Number</span>(id));
+    <span class="t-kw">if</span> (action === <span class="t-str">"supprimer"</span>) <span class="t-fn">confirmerSuppression</span>(<span class="t-fn">Number</span>(id));
+  });
+};</pre></div>
+  <div class="code short"><div class="lbl"><span>js/ui/produitsView.js — formulaire</span><b>EXEMPLE</b></div><pre><span class="t-com">// js/ui/produitsView.js (suite) — soumission du formulaire (création OU modification)</span>
+form.<span class="t-fn">addEventListener</span>(<span class="t-str">"submit"</span>, (event) =&gt; {
+  event.<span class="t-fn">preventDefault</span>();
+  <span class="t-kw">const</span> { id, nom, categorie, prix, stock, note } = Object.<span class="t-fn">fromEntries</span>(<span class="t-kw">new</span> <span class="t-fn">FormData</span>(form));
+
+  <span class="t-com">// FormData renvoie TOUJOURS des chaînes : on convertit !</span>
+  <span class="t-kw">const</span> produit = { nom: nom.<span class="t-fn">trim</span>(), categorie, prix: <span class="t-fn">Number</span>(prix), stock: <span class="t-fn">Number</span>(stock), note: <span class="t-fn">Number</span>(note) };
+
+  <span class="t-kw">const</span> erreurs = <span class="t-fn">validerProduit</span>(produit);
+  <span class="t-fn">afficherErreurs</span>(form, erreurs);
+  <span class="t-kw">if</span> (Object.<span class="t-fn">keys</span>(erreurs).length &gt; <span class="t-num">0</span>) <span class="t-kw">return</span>;
+
+  <span class="t-kw">try</span> {
+    <span class="t-kw">if</span> (id) <span class="t-fn">modifierProduit</span>(<span class="t-fn">Number</span>(id), produit);       <span class="t-com">// champ caché rempli = modification</span>
+    <span class="t-kw">else</span> <span class="t-fn">creerProduit</span>(produit);
+    <span class="t-fn">toast</span>(id ? <span class="t-str">"Produit modifié."</span> : <span class="t-str">"Produit ajouté."</span>);
+    <span class="t-fn">fermerModale</span>();
+    <span class="t-fn">afficherProduits</span>(document.<span class="t-fn">querySelector</span>(<span class="t-str">"#app"</span>), <span class="t-fn">getSession</span>());
+  } <span class="t-kw">catch</span> ({ message }) {
+    <span class="t-fn">toast</span>(message, <span class="t-str">"erreur"</span>);
+  }
+});</pre></div>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4>Ajout, modification et suppression fonctionnent et persistent après rechargement ; en supprimant toutes les catégories (après avoir vidé les produits), l'écran M6 apparaît ; en appelant <code>creerProduit(...)</code> depuis la console sans catégorie, une erreur est levée.</div>
+
+  <div class="step"><div class="k">Étape 8 · ≈ 45 min</div><h3>Espace administrateur (M8)</h3><div class="meta-s"><span class="tag">Rest</span><span class="tag">DOM</span><span class="tag">Sécurité</span></div></div>
+  <ul class="check">
+    <li>Écrivez <code>ui/usersView.js</code> : liste des comptes (<b>sans</b> afficher les mots de passe — utilisez le rest pour les retirer) et formulaire « Nouveau compte » avec un <code>&lt;select name="role"&gt;</code>.</li>
+    <li>La création réutilise <code>validerInscription()</code> et <code>inscrire()</code> : <b>ne dupliquez pas</b> la logique. L'admin reste connecté sous son propre compte après la création.</li>
+  </ul>
+  <div class="box ok"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Validation</h4>Connecté en <code>admin@gestishop.sn</code>, vous créez un second administrateur qui peut à son tour accéder à <code>#/utilisateurs</code>. Connecté en <code>user</code>, <code>#/utilisateurs</code> redirige vers les produits.</div>
+</section>
+
+<!-- ======================= 8. RECETTE ======================= -->
+<section class="chapter">
+  <h2><span class="num">8</span>Cahier de recette</h2>
+  <p>Avant de rendre, déroulez <b>tous</b> ces scénarios en partant d'un <code>localStorage</code> vide. Joignez ce tableau complété à votre README (colonne « OK »).</p>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:36%">Scénario</th><th>Résultat attendu</th><th style="width:7%" class="c">OK</th></tr></thead>
+    <tbody>
+      <tr><td>T01</td><td>Premier lancement, non connecté</td><td>10 produits, 3 catégories, aucun bouton d'action, bandeau « lecture seule ».</td><td class="c">☐</td></tr>
+      <tr><td>T02</td><td>Rechercher « usb », filtrer « Téléphonie »</td><td>La liste se met à jour à chaque frappe / changement.</td><td class="c">☐</td></tr>
+      <tr><td>T03</td><td>Inscription avec mot de passe <code>abc</code> et confirmation différente</td><td>Deux messages d'erreur sous les champs concernés, rien n'est enregistré.</td><td class="c">☐</td></tr>
+      <tr><td>T04</td><td>Inscription avec <code>ADMIN@gestishop.sn</code></td><td>Refusée : « Un compte existe déjà avec cet email » (RG02).</td><td class="c">☐</td></tr>
+      <tr><td>T05</td><td>Inscription valide</td><td>Compte <code>user</code> créé, connexion automatique, toast, redirection vers Produits.</td><td class="c">☐</td></tr>
+      <tr><td>T06</td><td>Recharger la page (F5) une fois connecté</td><td>Toujours connecté, même barre de navigation (RG15).</td><td class="c">☐</td></tr>
+      <tr><td>T07</td><td>Ouvrir <code>#/inscription</code> en étant connecté</td><td>Redirection vers <code>#/produits</code> (RG10).</td><td class="c">☐</td></tr>
+      <tr><td>T08</td><td>Ouvrir <code>#/utilisateurs</code> en tant que <code>user</code></td><td>Redirection vers <code>#/produits</code> ; aucun lien « Utilisateurs » visible (RG06).</td><td class="c">☐</td></tr>
+      <tr><td>T09</td><td>Créer, modifier puis supprimer un produit</td><td>Toasts affichés, confirmation demandée, changements conservés après F5.</td><td class="c">☐</td></tr>
+      <tr><td>T10</td><td>Saisir un stock de <code>-2</code> ou un prix vide</td><td>Message sous le champ, produit non enregistré (RG13).</td><td class="c">☐</td></tr>
+      <tr><td>T11</td><td>Supprimer la catégorie « Informatique »</td><td>Refusé, message avec le nombre de produits liés (RG08).</td><td class="c">☐</td></tr>
+      <tr><td>T12</td><td>Renommer « Bureautique » en « Fournitures de bureau »</td><td>Libellé mis à jour partout, code inchangé, produits toujours liés (RG09).</td><td class="c">☐</td></tr>
+      <tr><td>T13</td><td>Supprimer tous les produits puis toutes les catégories</td><td>Écran M6 : bouton désactivé + invitation à créer une catégorie (RG11).</td><td class="c">☐</td></tr>
+      <tr><td>T14</td><td>Créer un produit dont le nom est <code>&lt;img src=x onerror=alert(1)&gt;</code></td><td>Le texte s'affiche tel quel, <b>aucune</b> alerte (échappement HTML).</td><td class="c">☐</td></tr>
+      <tr><td>T15</td><td>Admin : créer un compte <code>admin</code>, se déconnecter, se reconnecter avec ce compte</td><td>Le nouveau compte voit le lien « Utilisateurs » (RG05).</td><td class="c">☐</td></tr>
+      <tr><td>T16</td><td>Déconnexion</td><td>Clé <code>gs_session</code> supprimée, retour au catalogue en lecture seule.</td><td class="c">☐</td></tr>
+      <tr><td>T17</td><td>Console : <code>localStorage.setItem("gs_produits", "{oups")</code> puis F5</td><td>L'application ne plante pas (valeur par défaut, avertissement en console).</td><td class="c">☐</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 9. BARÈME ======================= -->
+<section class="chapter">
+  <h2><span class="num">9</span>Exigences, barème &amp; rendu</h2>
+  <h3 style="margin-top:0">9.1 Exigences techniques (vérifiées à la correction)</h3>
+  <div class="grid2">
+    <ul class="check small">
+      <li>Modules ES : <code>&lt;script type="module"&gt;</code>, imports avec l'extension <code>.js</code>.</li>
+      <li>Aucun <code>var</code> ; <code>const</code> par défaut, <code>let</code> seulement si réaffectation.</li>
+      <li>Aucune boucle <code>for</code> classique pour transformer ou filtrer des données : <code>map</code>, <code>filter</code>, <code>find</code>, <code>some</code>, <code>reduce</code>.</li>
+      <li>Aucune mutation directe des données stockées (<code>push</code>, <code>splice</code>, affectation) : <b>spread</b> uniquement.</li>
+    </ul>
+    <ul class="check small">
+      <li>Aucun <code>onclick="…"</code> dans le HTML : <code>addEventListener</code> et délégation.</li>
+      <li>Toute donnée saisie passe par <code>escapeHtml()</code> avant <code>innerHTML</code>.</li>
+      <li>Les services ne touchent pas au DOM ; les vues ne touchent pas au <code>localStorage</code>.</li>
+      <li>Aucune erreur dans la console lors des scénarios de recette.</li>
+    </ul>
+  </div>
+  <h3>9.2 Barème</h3>
+  <table class="score">
+    <thead><tr><th>Critère</th><th style="width:30%">Notions évaluées</th><th>Points</th></tr></thead>
+    <tbody>
+      <tr><td>Architecture en modules respectée, code lisible et nommé en français cohérent</td><td>Modules</td><td>2</td></tr>
+      <tr><td>Persistance : <code>storage.js</code>, <code>seed.js</code>, robustesse face à un JSON invalide</td><td>JSON, localStorage</td><td>2</td></tr>
+      <tr><td>Inscription : validations RG01–RG04, erreurs sous les champs, connexion automatique</td><td>DOM, destructuring, rest</td><td>3</td></tr>
+      <tr><td>Connexion / déconnexion / session sans mot de passe / persistance de la session</td><td>Rest, localStorage</td><td>2</td></tr>
+      <tr><td>Navigation par rôle, routage, gardes RG06 et RG10</td><td>DOM, événements</td><td>2</td></tr>
+      <tr><td>CRUD Catégories avec RG08 et RG09</td><td>Spread, destructuring</td><td>3</td></tr>
+      <tr><td>CRUD Produits avec RG11, RG12, RG13 et délégation d'événements</td><td>Spread, destructuring, DOM</td><td>4</td></tr>
+      <tr><td>Fidélité aux maquettes, états (vide / erreur / succès), confirmations, accessibilité</td><td>UI / UX</td><td>2</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">Total</td><td>20</td></tr></tfoot>
+  </table>
+  <h3>9.3 Bonus (jusqu'à +3 points)</h3>
+  <ul>
+    <li><b>+1</b> — Mot de passe haché en SHA-256 avec <code>crypto.subtle.digest()</code> (asynchrone) au lieu d'être stocké en clair.</li>
+    <li><b>+1</b> — Export du catalogue en fichier <code>.json</code> téléchargeable et import d'un fichier <code>.json</code> (avec validation).</li>
+    <li><b>+0,5</b> — Tri des colonnes du tableau produits (nom, prix, stock, note) en cliquant sur l'en-tête.</li>
+    <li><b>+0,5</b> — Interface responsive (menu replié sous 640 px) ou mode sombre mémorisé dans le <code>localStorage</code>.</li>
+  </ul>
+  <h3>9.4 Modalités de rendu</h3>
+  <ul>
+    <li>Dépôt <b>GitHub</b> nommé <code>tp-gestishop-auth</code> (lien envoyé à l'enseignant) <b>ou</b> archive <code>NOM_Prenom_TP_GestiShop.zip</code>.</li>
+    <li>Un <code>README.md</code> contenant : noms du binôme, comptes de test, captures d'écran des écrans M1 à M8, tableau de recette complété, limites connues (dont l'avertissement de sécurité du §1).</li>
+    <li>Pénalités : −2 si l'application ne démarre pas avec Live Server ; −1 par jour de retard.</li>
+  </ul>
+</section>
+
+<!-- ======================= ANNEXES ======================= -->
+<section class="chapter">
+  <h2><span class="num">A</span>Annexes</h2>
+  <h3 style="margin-top:0">A.1 Aide-mémoire du module</h3>
+  <div class="code short"><div class="lbl"><span>Destructuring · Spread · Rest · Modules · JSON</span><b>AIDE-MÉMOIRE</b></div><pre><span class="t-com">// ── DESTRUCTURING ────────────────────────────────────────────</span>
+<span class="t-kw">const</span> { nom, prix } = produit;                          <span class="t-com">// objet</span>
+<span class="t-kw">const</span> { categorie: code = <span class="t-str">"divers"</span> } = produit;         <span class="t-com">// renommage + valeur par défaut</span>
+<span class="t-kw">const</span> [premier, , troisieme] = produits;                <span class="t-com">// tableau (on saute le 2e)</span>
+<span class="t-kw">const</span> afficher = ({ nom, prix }) =&gt; `${nom} : ${prix}`; <span class="t-com">// dans les paramètres</span>
+<span class="t-kw">for</span> (<span class="t-kw">const</span> [cle, valeur] <span class="t-kw">of</span> Object.<span class="t-fn">entries</span>(produit)) {} <span class="t-com">// dans une boucle</span>
+
+<span class="t-com">// ── SPREAD (« étaler ») ──────────────────────────────────────</span>
+<span class="t-kw">const</span> copie = [...produits];                            <span class="t-com">// copie superficielle</span>
+<span class="t-kw">const</span> ajout = [...produits, nouveauProduit];            <span class="t-com">// ajout SANS muter</span>
+<span class="t-kw">const</span> maj = { ...produit, stock: produit.stock - <span class="t-num">1</span> };   <span class="t-com">// mise à jour SANS muter</span>
+<span class="t-kw">const</span> prixMax = Math.<span class="t-fn">max</span>(...produits.<span class="t-fn">map</span>(({ prix }) =&gt; prix));
+
+<span class="t-com">// ── REST (« le reste ») ──────────────────────────────────────</span>
+<span class="t-kw">const</span> somme = (...nombres) =&gt; nombres.<span class="t-fn">reduce</span>((a, b) =&gt; a + b, <span class="t-num">0</span>);
+<span class="t-kw">const</span> { motDePasse, ...utilisateurPublic } = utilisateur; <span class="t-com">// retirer une propriété</span>
+<span class="t-kw">const</span> [tete, ...queue] = produits;
+
+<span class="t-com">// ── MODULES ──────────────────────────────────────────────────</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> lire = () =&gt; {};                           <span class="t-com">// export nommé</span>
+<span class="t-kw">import</span> { lire, ecrire } <span class="t-kw">from</span> <span class="t-str">"./storage.js"</span>;            <span class="t-com">// import nommé (extension .js !)</span>
+
+<span class="t-com">// ── JSON + LOCALSTORAGE ──────────────────────────────────────</span>
+localStorage.<span class="t-fn">setItem</span>(<span class="t-str">"gs_produits"</span>, JSON.<span class="t-fn">stringify</span>(produits));   <span class="t-com">// objet -&gt; texte</span>
+<span class="t-kw">const</span> data = JSON.<span class="t-fn">parse</span>(localStorage.<span class="t-fn">getItem</span>(<span class="t-str">"gs_produits"</span>)) ?? []; <span class="t-com">// texte -&gt; objet</span></pre></div>
+  <div class="box info"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Spread ou Rest ? Même syntaxe, rôle inverse</h4>
+    <b>Spread</b> <i>étale</i> une collection là où on attend plusieurs valeurs (à droite du <code>=</code>, dans un appel). <b>Rest</b> <i>rassemble</i> plusieurs valeurs en une seule (à gauche du <code>=</code>, dans les paramètres d'une fonction).</div>
+  <h3>A.2 Pièges fréquents</h3>
+  <table>
+    <thead><tr><th style="width:38%">Symptôme</th><th>Cause et correction</th></tr></thead>
+    <tbody>
+      <tr><td><i>Cross-origin request blocked</i> / module introuvable</td><td>Page ouverte en <code>file://</code>, ou import sans <code>.js</code>. Utilisez Live Server et écrivez <code>"./storage.js"</code>.</td></tr>
+      <tr><td><code>[object Object]</code> dans le localStorage</td><td>Oubli de <code>JSON.stringify()</code> avant <code>setItem()</code>.</td></tr>
+      <tr><td><code>produits.map is not a function</code></td><td>Oubli de <code>JSON.parse()</code> : <code>getItem()</code> renvoie toujours une <b>chaîne</b> (ou <code>null</code>).</td></tr>
+      <tr><td>Prix affiché « 45000042000 » après un ajout</td><td>Les valeurs de <code>FormData</code> sont des chaînes : convertissez avec <code>Number()</code>.</td></tr>
+      <tr><td>La recherche par id ne trouve rien</td><td><code>dataset.id</code> est une chaîne : comparez <code>p.id === Number(id)</code>.</td></tr>
+      <tr><td>La page se recharge à la soumission</td><td>Oubli de <code>event.preventDefault()</code> dans l'écouteur <code>submit</code>.</td></tr>
+      <tr><td>Une action s'exécute 2, 3, 4 fois</td><td>Écouteur ajouté à chaque rendu sur un élément qui n'est pas recréé : écoutez sur un élément régénéré, ou une seule fois au démarrage (délégation).</td></tr>
+      <tr><td>Le mot de passe apparaît dans <code>gs_session</code></td><td>Retirez-le avec le rest : <code>const { motDePasse, ...session } = utilisateur</code>.</td></tr>
+      <tr><td>Une modification de catégorie « détache » des produits</td><td>Le code a été modifié : il doit rester fixe (RG09) ; seul le libellé change.</td></tr>
+      <tr><td>Le nom d'un produit casse le tableau ou exécute du code</td><td>Donnée injectée sans <code>escapeHtml()</code> dans <code>innerHTML</code>.</td></tr>
+    </tbody>
+  </table>
+  <div class="box ok" style="margin-top:5mm"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Conseil de méthode</h4>
+    Faites un <b>commit par étape</b> (<code>git commit -m "Étape 3 : service d'authentification"</code>). Testez chaque service dans la console <b>avant</b> d'écrire l'écran qui l'utilise : quand un bug apparaît, vous saurez immédiatement s'il vient de la logique ou de l'affichage.</div>
+</section>
+
+</body>
+</html>
