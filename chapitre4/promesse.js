@@ -3,7 +3,7 @@ const isPaire = (val ) => new Promise((resolve, reject) => {
         resolve("C'est un nombre paire")
     }else{
         reject("le nombre n'est pas paire")
-    }
+    }   
 })
 
 //console.log(isPaire(3))
